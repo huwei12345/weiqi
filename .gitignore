@@ -22,6 +22,8 @@ ui_*.h
 /release/
 /build/
 /build-*/
+/tests/debug/
+/tests/release/
 
 # Qt Creator user-specific settings
 *.pro.user
