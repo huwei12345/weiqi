@@ -26,6 +26,7 @@ public:
 protected:
     void paintEvent(QPaintEvent *event) override
     {
+        Q_UNUSED(event)
         QPainter painter(this);
 
         // 绘制黑棋部分（左边）
