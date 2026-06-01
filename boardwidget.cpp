@@ -1344,3 +1344,429 @@ std::pair<int, int> GoBoardWidget::calculateScore2(int index) {
     repaint();
     return {blackScore, whiteScore};
 }
+
+// 单空眼位判断：检查8方位，角上需3/3同色/空，边上需5/5，中腹需4正位同色且7/8同色/空
+bool GoBoardWidget::judgeOneSpaceIsEye(std::vector<std::vector<Piece>> &boarder, int x, int y, int color) {
+    int rx[8] {1,-1,0,0,  1,1,-1,-1};
+    int ry[8] {0,0,1,-1,  1,-1,1,-1};
+    int qutorNum = 0;
+    int allqutorNum = 0;
+    int orthogonalityNum = 0;
+    for (int i = 0; i < 8; i++) {
+        int nx = x + rx[i];
+        int ny = y + ry[i];
+        if (isValid(nx, ny)) {
+            allqutorNum++;
+            if (boarder[nx][ny].color == 2 || boarder[nx][ny].color == color) {
+                qutorNum++;
+                if (i < 4 && boarder[nx][ny].color == color) {
+                    orthogonalityNum++;
+                }
+            }
+        }
+    }
+    if (allqutorNum == 3) {
+        return qutorNum >= 3;
+    }
+    else if (allqutorNum == 5) {
+        return qutorNum >= 5;
+    }
+    else if (allqutorNum == 8) {
+        return orthogonalityNum == 4 && qutorNum >= 7;
+    }
+    return false;
+}
+
+// 边上2空眼位判断：平躺时基准4位同色且两斜不全异色；竖时基准5位同色即后手眼
+bool GoBoardWidget::judgeTwoSpaceInEdgeIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> ans;
+    getAllNeighbor(boarder, filed, ans);
+    for (auto r : ans) {
+        if (r.color != color) {
+            return false;
+        }
+    }
+    auto st = filed->pieceFiled;
+    for (auto r : st) {
+        if (!inEdge(r.first, r.second)) {
+            return true;
+        }
+    }
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, ans, obAns);
+    if (obAns.size() != 2) {
+        return true;
+    }
+    for (auto x : obAns) {
+        if (x.color == color) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 角上3空眼位：平的一定是眼；非平的不能有2个斜都是异色
+bool GoBoardWidget::judgeThreeSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> pieceList;
+    for (auto r : filed->pieceFiled) {
+        Piece piece;
+        piece.row = r.first; piece.col = r.second; piece.color = boarder[r.first][r.second].color;
+        pieceList.push_back(piece);
+    }
+    if (pieceList.size() != 3) {
+        qDebug() << "Errorlllllll";
+        return false;
+    }
+    int type = -1;
+    if ((pieceList[0].row == pieceList[1].row && pieceList[1].row == pieceList[2].row)
+            || (pieceList[0].col == pieceList[1].col && pieceList[1].col == pieceList[2].col)) {
+        type = 1;
+    }
+    std::vector<Piece> neighbor;
+    getAllNeighbor(boarder, filed, neighbor);
+    size_t i = 0;
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (i >= neighbor.size()) {
+        if (type == 1) {
+            return true;
+        }
+    }
+    else {
+        return false;
+    }
+
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, neighbor, obAns);
+    if (obAns.size() != 2) {
+        return true;
+    }
+    for (auto x : obAns) {
+        if (x.color == color) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 边上3空眼位：平躺时两斜不全异色；竖三角一定是眼；横折三角三斜不全异色
+bool GoBoardWidget::judgeThreeSpaceInEdgeIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> pieceList;
+    for (auto r : filed->pieceFiled) {
+        Piece piece;
+        piece.row = r.first; piece.col = r.second; piece.color = boarder[r.first][r.second].color;
+        pieceList.push_back(piece);
+    }
+    if (pieceList.size() != 3) {
+        qDebug() << "Errorlllllll";
+        return false;
+    }
+    int type = -1;
+    if ((pieceList[0].row == pieceList[1].row && pieceList[1].row == pieceList[2].row)
+            || (pieceList[0].col == pieceList[1].col && pieceList[1].col == pieceList[2].col)) {
+        type = 1;
+    }
+    std::vector<Piece> neighbor;
+    getAllNeighbor(boarder, filed, neighbor);
+    size_t i = 0;
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, neighbor, obAns);
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (i >= neighbor.size()) {
+        if (type == 1) {
+            if (obAns.size() >= 2 && obAns[0].color == !color && obAns[1].color == !color) {
+                return false;
+            }
+            else {
+                return true;
+            }
+        }
+    }
+    else {
+        return false;
+    }
+
+    if (i == 1) {
+        return true;
+    }
+
+    int cnt = 0;
+    for (auto x : obAns) {
+        if (x.color == !color) {
+            cnt++;
+        }
+    }
+    if (cnt == 3) {
+        return false;
+    }
+    return true;
+}
+
+// 中腹3空眼位：横空时斜4个不全白；横折三角4个斜不全白（拐角斜不算）
+bool GoBoardWidget::judgeThreeSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> pieceList;
+    for (auto r : filed->pieceFiled) {
+        Piece piece;
+        piece.row = r.first; piece.col = r.second; piece.color = boarder[r.first][r.second].color;
+        pieceList.push_back(piece);
+    }
+    if (pieceList.size() != 3) {
+        qDebug() << "Errorlllllll";
+        return false;
+    }
+    std::vector<Piece> neighbor;
+    getAllNeighbor(boarder, filed, neighbor);
+    size_t i = 0;
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (i < neighbor.size()) {
+        return false;
+    }
+    int type = -1;
+    if ((pieceList[0].row == pieceList[1].row && pieceList[1].row == pieceList[2].row)
+            || (pieceList[0].col == pieceList[1].col && pieceList[1].col == pieceList[2].col)) {
+        type = 1;
+    }
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, neighbor, obAns);
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (type == 1) {
+        int cnt = 0;
+        for (auto m : obAns) {
+            if (m.color == !color) {
+                cnt++;
+            }
+        }
+        if (cnt >= 3) {
+            return false;
+        }
+        else {
+            return true;
+        }
+    }
+    auto tmp = filed;
+    for (auto r = tmp->pieceFiled.begin(); r != tmp->pieceFiled.end(); r++) {
+        if (getAceOfOnePoint(boarder, r->first, r->second) == 2) {
+            tmp->pieceFiled.erase(r);
+            break;
+        }
+    }
+    obAns.clear();
+    getObliqueNeighbor(boarder, tmp, neighbor, obAns);
+    int cnt = 0;
+    for (auto p : obAns) {
+        if (p.color == !color) {
+            cnt++;
+        }
+    }
+    if (cnt >= 3) {
+        return false;
+    }
+    return true;
+}
+
+// 边上4空眼位：正位同色后，丁四/斜四通过坐标和判断；丁四三斜异色则假眼
+bool GoBoardWidget::judgeFourSpaceInEdgeIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> pieceList;
+    for (auto r : filed->pieceFiled) {
+        Piece piece;
+        piece.row = r.first; piece.col = r.second; piece.color = boarder[r.first][r.second].color;
+        pieceList.push_back(piece);
+    }
+    if (pieceList.size() != 4) {
+        qDebug() << "Errorlllllll";
+        return false;
+    }
+    std::vector<Piece> neighbor;
+    getAllNeighbor(boarder, filed, neighbor);
+    size_t i = 0;
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (i < neighbor.size()) {
+        return false;
+    }
+
+    std::set<int> diffRow;
+    int diffRowSum = 0;
+    std::set<int> diffCol;
+    int diffColSum = 0;
+    for (auto p : pieceList) {
+        diffRow.insert(p.row);
+        diffCol.insert(p.col);
+        diffRowSum += p.row;
+        diffColSum += p.col;
+    }
+    if ((diffRow.size() == 3 && diffCol.size() == 2) || (diffRow.size() == 2 && diffCol.size() == 3)) {
+        if ((diffRow.size() == 3 && diffCol.size() == 2)) {
+            if (diffRowSum % 2 != 0) {
+                return true;
+            }
+        }
+        if (diffRow.size() == 2 && diffCol.size() == 3) {
+            if (diffColSum % 2 != 0) {
+                return true;
+            }
+        }
+    }
+    else {
+        return true;
+    }
+
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, neighbor, obAns);
+    int cnt = 0;
+    for (auto x : obAns) {
+        if (x.color == !color) {
+            cnt++;
+        }
+    }
+    if (cnt >= 3) {
+        return false;
+    }
+    return true;
+}
+
+// 中腹4空眼位：正位同色后，丁四五斜异色则假眼
+bool GoBoardWidget::judgeFourSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
+    std::vector<Piece> pieceList;
+    for (auto r : filed->pieceFiled) {
+        Piece piece;
+        piece.row = r.first; piece.col = r.second; piece.color = boarder[r.first][r.second].color;
+        pieceList.push_back(piece);
+    }
+    if (pieceList.size() != 4) {
+        qDebug() << "Errorlllllll";
+        return false;
+    }
+    std::vector<Piece> neighbor;
+    getAllNeighbor(boarder, filed, neighbor);
+    size_t i = 0;
+    for (i = 0; i < neighbor.size(); i++) {
+        if (neighbor[i].color != color) {
+            break;
+        }
+    }
+    if (i < neighbor.size()) {
+        return false;
+    }
+    std::set<int> diffRow;
+    int diffRowSum = 0;
+    std::set<int> diffCol;
+    int diffColSum = 0;
+    for (auto p : pieceList) {
+        diffRow.insert(p.row);
+        diffCol.insert(p.col);
+        diffRowSum += p.row;
+        diffColSum += p.col;
+    }
+    if ((diffRow.size() == 3 && diffCol.size() == 2) || (diffRow.size() == 2 && diffCol.size() == 3)) {
+        if ((diffRow.size() == 3 && diffCol.size() == 2)) {
+            if (diffRowSum % 2 != 0) {
+                return true;
+            }
+        }
+        if (diffRow.size() == 2 && diffCol.size() == 3) {
+            if (diffColSum % 2 != 0) {
+                return true;
+            }
+        }
+    }
+    else {
+        return true;
+    }
+
+    std::vector<Piece> obAns;
+    getObliqueNeighbor(boarder, filed, neighbor, obAns);
+    int cnt = 0;
+    for (auto x : obAns) {
+        if (x.color == !color) {
+            cnt++;
+        }
+    }
+    if (cnt >= 5) {
+        return false;
+    }
+    return true;
+}
+
+// BFS计算棋块气数：同色连通扩展，空白邻居计入气（不重复计）
+int GoBoardWidget::getAceOfPoint(std::vector<std::vector<Piece>>& boarder, int row, int col, int color) {
+    std::queue<std::pair<int, int>> PeaceQue;
+    bool book[19][19];
+    int ace = 0;
+    bool spaceblock[19][19];
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0 ; j < 19; j++) {
+            book[i][j] = 0;
+            spaceblock[i][j] = 0;
+        }
+    }
+    PeaceQue.push(std::make_pair(row, col));
+    while (!PeaceQue.empty()) {
+         std::pair<int,int> p = PeaceQue.front();
+         PeaceQue.pop();
+         if (p.first > 0) {
+             if (boarder[p.first - 1][p.second].color == color && !book[p.first - 1][p.second]) {
+                 book[p.first - 1][p.second] = 1;
+                 PeaceQue.push(std::make_pair(p.first - 1, p.second));
+             }
+             if (boarder[p.first - 1][p.second].color == 2 && spaceblock[p.first - 1][p.second] == 0) {
+                 spaceblock[p.first - 1][p.second] = 1;
+                 ace++;
+             }
+         }
+         if (p.first < BOARDWIDTH - 1) {
+             if (boarder[p.first + 1][p.second].color == color && !book[p.first + 1][p.second]) {
+                 book[p.first + 1][p.second] = 1;
+                 PeaceQue.push(std::make_pair(p.first + 1, p.second));
+             }
+             if (boarder[p.first + 1][p.second].color == 2 && spaceblock[p.first + 1][p.second] == 0) {
+                 spaceblock[p.first + 1][p.second] = 1;
+                 ace++;
+             }
+         }
+         if (p.second > 0) {
+             if (boarder[p.first][p.second - 1].color == color && !book[p.first][p.second - 1]) {
+                 book[p.first][p.second - 1] = 1;
+                 PeaceQue.push(std::make_pair(p.first, p.second - 1));
+             }
+             if (boarder[p.first][p.second - 1].color == 2 && spaceblock[p.first][p.second - 1] == 0) {
+                 spaceblock[p.first][p.second - 1] = 1;
+                 ace++;
+             }
+         }
+         if (p.second < BOARDWIDTH - 1) {
+             if (boarder[p.first][p.second + 1].color == color && !book[p.first][p.second + 1]) {
+                 book[p.first][p.second + 1] = 1;
+                 PeaceQue.push(std::make_pair(p.first, p.second + 1));
+             }
+             if (boarder[p.first][p.second + 1].color == 2 && spaceblock[p.first][p.second + 1] == 0) {
+                 spaceblock[p.first][p.second + 1] = 1;
+                 ace++;
+             }
+         }
+    }
+    if (color == 2) {
+        if (ace == 0) {
+            return 1;
+        }
+    }
+    return ace;
+}
