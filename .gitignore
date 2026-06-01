@@ -1,6 +1,41 @@
+# Build artifacts
 *.o
-/gtp_logs/
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.exp
+*.pdb
+
+# Qt generated files
+Makefile
+Makefile.*
+object_script*
+.qmake.stash
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Build output directories
 /debug/
 /release/
-Makefile*
-object_script*
+/build/
+/build-*/
+
+# Qt Creator user-specific settings
+*.pro.user
+*.pro.user.*
+
+# KataGo GTP logs
+/gtp_logs/
+
+# OpenCV DLL (large binary, keep in repo root only)
+# /libopencv_world4100.dll
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
