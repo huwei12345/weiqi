@@ -1254,68 +1254,7 @@ protected:
     6.当某节点由非独子变为独子时，将释放节点。
     */
     //仅tree显示修改，不改变SGFTreeNode内部结构
-    void showTreeItem(std::shared_ptr<SGFTreeNode> node) {
-        auto item = makeTreeItem(node);
-        auto parent = node->parent.lock();
-        if (parent == nullptr) {
-            return;
-        }
-        QTreeWidgetItem* parentItem = treeItemMap[parent];//获取父节点的treeWidget
-
-        if (parent == root) {
-            if (parent->branches.size() == 1) {
-                pieceTree->addTopLevelItem(item);
-            }
-            else if (parent->branches.size() == 2) {
-                //此时说明是在空棋盘上,且第一个子至少有两个分支。要先压缩原分支，然后将新分支压缩为分支
-                if (parent->branches.size() == 2) {
-                    treeCompress(root, nullptr);
-                    pieceTree->addTopLevelItem(item);
-                }
-            }
-            else {
-                pieceTree->addTopLevelItem(item);
-            }
-            pieceTree->setCurrentItem(item);
-            return;
-        }
-
-        if (parent->branches.size() == 1) {
-            //没有后续，
-            auto grandpa = parent->parent.lock();
-            //如果父节点只有一个子，说明刚添加的子是唯一的分支
-            //即使是独子，也要考虑是否应该加在兄弟分支，还是子分支。
-            //应该加在兄弟分支，如果父分支是独分支时或者顶分支时
-            //应该加在子分支，如果父分支是非独分支时。
-            if (grandpa == nullptr || grandpa->branches.size() == 1) {
-                QTreeWidgetItem* grandpaItem = parentItem->parent();//并不是真的grandpa对应的item
-                if (grandpaItem == nullptr) {
-                    pieceTree->addTopLevelItem(item);
-                }
-                else {
-                    grandpaItem->addChild(item);
-                }
-            }
-            else {
-                parentItem->addChild(item);
-            }
-        }
-        else if (parent->branches.size() == 2) {
-            //由独变为非独
-            //将之前的独子分支压缩，再添加新分支
-            if (parentItem->childCount() == 0) {
-                parentItem->addChild(item);
-            }
-            else {
-                compress(parent->branches[0]);
-                parentItem->addChild(item);
-            }
-        }
-        else {
-            parentItem->addChild(item);
-        }
-        pieceTree->setCurrentItem(item);
-    }
+    void showTreeItem(std::shared_ptr<SGFTreeNode> node);
 
     void addFrontChild(QTreeWidgetItem* parent, QTreeWidgetItem* son) {
         QList<QTreeWidgetItem*> wlist;
@@ -1874,66 +1813,7 @@ public:
         return true;
     }
 
-    void getGameResult() {
-        calcGame(board, false);
-        double blackPiece = 0;
-        double whitePiece = 0;
-        double blackSpace = 0;
-        double whiteSpace = 0;
-        double blackScore = 0;
-        double whiteScore = 0;
-        for (auto r : spaceFiled) {
-            if (r->color != 2) {
-                continue;
-            }
-            if (r->belong == 0) {
-                blackSpace += r->pieceFiled.size();
-            }
-            else if (r->belong == 1) {
-                whiteSpace += r->pieceFiled.size();
-            }
-            else {
-                blackSpace += (double)r->pieceFiled.size() / 2.0;
-                whiteSpace += (double)r->pieceFiled.size() / 2.0;
-            }
-        }
-        for (auto r : blackFiled) {
-            blackPiece += r->pieceFiled.size();
-        }
-        for (auto r : whiteFiled) {
-            whitePiece += r->pieceFiled.size();
-        }
-        blackScore = blackSpace + blackPiece;
-        whiteScore = whiteSpace + whitePiece;
-        qDebug() << "blackSpace " << blackSpace << " blackPiece " << blackPiece << " blackScore " << blackScore << "finalScore" << blackScore - mSetting.komi / 2.0;
-        qDebug() << "whiteSpace " << whiteSpace << " whitePiece " << whitePiece << " whiteScore " << whiteScore << "finalScore" << whiteScore + mSetting.komi / 2.0;
-        if (std::abs((blackScore - mSetting.komi / 2.0) - (whiteScore + mSetting.komi / 2.0)) < 0.001) {
-            qDebug() << "All Win! " << blackScore - mSetting.komi / 2.0;
-        }
-        else if (blackScore - mSetting.komi / 2.0 > whiteScore + mSetting.komi / 2.0) {
-            qDebug() << "Black Win! " << (blackScore - whiteScore - mSetting.komi) / 2.0 << " zi" << " equal " << (blackScore - whiteScore - mSetting.komi) << "mu";
-        }
-        else {
-            qDebug() << "White Win! " << (whiteScore - blackScore + mSetting.komi) / 2.0 << " zi" << " equal " << (blackScore - whiteScore - mSetting.komi) << "mu";
-        }
-        int blackx = 0;
-        int whitex = 0;
-        int spacex = 0;
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                if (board[i][j].color == 0) {
-                    blackx++;
-                }
-                else if (board[i][j].color == 1) {
-                    whitex++;
-                }
-                else {
-                    spacex++;
-                }
-            }
-        }
-        qDebug() << "[debug]rrrrrr " << blackx << " " << whitex << " " << spacex;
-    }
+    void getGameResult();
 
     //result存储哪些棋块赢了，哪块棋输了
     bool isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult) {
@@ -2277,71 +2157,7 @@ public:
 
     // 计算并输出棋局的目数
     //形式判断
-    std::pair<int, int> calculateScore2(int index) {
-        if (index == 0) {
-            whiteLiberties.clear();
-            blackLiberties.clear();
-            repaint();
-            return {0, 0};
-        }
-        int blackScore = 0, whiteScore = 0;
-
-        // 用于记录已经遍历过的棋子
-        std::set<std::pair<int, int>> visited;
-        blackLiberties.clear();
-        whiteLiberties.clear();
-        // 检查棋盘上的每一个点
-        for (int i = 0; i < BOARDWIDTH; i++) {
-            for (int j = 0; j < BOARDWIDTH; j++) {
-                if (board[i][j].color != 2 && visited.find({i, j}) == visited.end()) {
-                    int color = board[i][j].color;
-                    std::set<std::pair<int, int>> group;
-                    std::set<std::pair<int, int>> liberties;
-                    std::set<std::pair<int, int>> eyes;
-
-                    bfs(i, j, color, group, liberties, eyes);
-
-                    // 标记这些棋子已经被遍历
-                    for (const auto& p : group) {
-                        visited.insert(p);
-                    }
-
-                    // 判断是否有眼，来判断是活棋还是死棋
-                    if (eyes.size() >= 2) {
-                        // 有两个眼，算作活棋
-                        if (color == 1) {
-                            blackScore += liberties.size();  // 黑棋占据的气
-                            //TOSEE: 形式判断时，需要判断是内气还是外气，外气不能算目数
-                        } else {
-                            whiteScore += liberties.size();  // 白棋占据的气
-                        }
-                    } else {
-                        // 没有眼，算作死棋，直接把这些棋子加到对方的分数
-                        if (color == 1) {
-                            whiteScore += group.size();  // 黑棋吃掉的白棋
-                        } else {
-                            blackScore += group.size();  // 白棋吃掉的黑棋
-                        }
-                    }
-
-                    //TOSEE:把眼和气都划分颜色，显示在界面上。
-                    for (auto &liber : liberties) {
-                        if (color == 0) {
-                            blackLiberties.push_back(liber);
-                        }
-                        else {
-                            whiteLiberties.push_back(liber);
-                        }
-                    }
-                }
-
-            }
-        }
-
-        repaint();
-        // 返回结果
-        return {blackScore, whiteScore};
-    }
+    std::pair<int, int> calculateScore2(int index);
 
     void showEndResult() {
         auto result = mJudgeInfo->judgeWhiteWin;

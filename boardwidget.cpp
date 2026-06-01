@@ -1214,3 +1214,133 @@ std::shared_ptr<GoBoardWidget::Filed> GoBoardWidget::floodFill7(std::vector<std:
     filed->pieceFiled = liberties;
     return filed;
 }
+
+void GoBoardWidget::showTreeItem(std::shared_ptr<SGFTreeNode> node) {
+    auto item = makeTreeItem(node);
+    auto parent = node->parent.lock();
+    if (parent == nullptr) return;
+    QTreeWidgetItem* parentItem = treeItemMap[parent];
+
+    if (parent == root) {
+        if (parent->branches.size() == 1) {
+            pieceTree->addTopLevelItem(item);
+        }
+        else if (parent->branches.size() == 2) {
+            treeCompress(root, nullptr);
+            pieceTree->addTopLevelItem(item);
+        }
+        else {
+            pieceTree->addTopLevelItem(item);
+        }
+        pieceTree->setCurrentItem(item);
+        return;
+    }
+
+    if (parent->branches.size() == 1) {
+        auto grandpa = parent->parent.lock();
+        if (grandpa == nullptr || grandpa->branches.size() == 1) {
+            QTreeWidgetItem* grandpaItem = parentItem->parent();
+            if (grandpaItem == nullptr) {
+                pieceTree->addTopLevelItem(item);
+            }
+            else {
+                grandpaItem->addChild(item);
+            }
+        }
+        else {
+            parentItem->addChild(item);
+        }
+    }
+    else if (parent->branches.size() == 2) {
+        if (parentItem->childCount() == 0) {
+            parentItem->addChild(item);
+        }
+        else {
+            compress(parent->branches[0]);
+            parentItem->addChild(item);
+        }
+    }
+    else {
+        parentItem->addChild(item);
+    }
+    pieceTree->setCurrentItem(item);
+}
+
+void GoBoardWidget::getGameResult() {
+    calcGame(board, false);
+    double blackPiece = 0, whitePiece = 0;
+    double blackSpace = 0, whiteSpace = 0;
+    double blackScore = 0, whiteScore = 0;
+    for (auto r : spaceFiled) {
+        if (r->color != 2) continue;
+        if (r->belong == 0) {
+            blackSpace += r->pieceFiled.size();
+        }
+        else if (r->belong == 1) {
+            whiteSpace += r->pieceFiled.size();
+        }
+        else {
+            blackSpace += (double)r->pieceFiled.size() / 2.0;
+            whiteSpace += (double)r->pieceFiled.size() / 2.0;
+        }
+    }
+    for (auto r : blackFiled) blackPiece += r->pieceFiled.size();
+    for (auto r : whiteFiled) whitePiece += r->pieceFiled.size();
+    blackScore = blackSpace + blackPiece;
+    whiteScore = whiteSpace + whitePiece;
+    qDebug() << "blackSpace " << blackSpace << " blackPiece " << blackPiece << " blackScore " << blackScore << "finalScore" << blackScore - mSetting.komi / 2.0;
+    qDebug() << "whiteSpace " << whiteSpace << " whitePiece " << whitePiece << " whiteScore " << whiteScore << "finalScore" << whiteScore + mSetting.komi / 2.0;
+    if (std::abs((blackScore - mSetting.komi / 2.0) - (whiteScore + mSetting.komi / 2.0)) < 0.001) {
+        qDebug() << "All Win! " << blackScore - mSetting.komi / 2.0;
+    }
+    else if (blackScore - mSetting.komi / 2.0 > whiteScore + mSetting.komi / 2.0) {
+        qDebug() << "Black Win! " << (blackScore - whiteScore - mSetting.komi) / 2.0 << " zi";
+    }
+    else {
+        qDebug() << "White Win! " << (whiteScore - blackScore + mSetting.komi) / 2.0 << " zi";
+    }
+}
+
+std::pair<int, int> GoBoardWidget::calculateScore2(int index) {
+    if (index == 0) {
+        whiteLiberties.clear();
+        blackLiberties.clear();
+        repaint();
+        return {0, 0};
+    }
+    int blackScore = 0, whiteScore = 0;
+    std::set<std::pair<int, int>> visited;
+    blackLiberties.clear();
+    whiteLiberties.clear();
+    for (int i = 0; i < BOARDWIDTH; i++) {
+        for (int j = 0; j < BOARDWIDTH; j++) {
+            if (board[i][j].color != 2 && visited.find({i, j}) == visited.end()) {
+                int color = board[i][j].color;
+                std::set<std::pair<int, int>> group;
+                std::set<std::pair<int, int>> liberties;
+                std::set<std::pair<int, int>> eyes;
+                bfs(i, j, color, group, liberties, eyes);
+                for (const auto& p : group) visited.insert(p);
+                if (eyes.size() >= 2) {
+                    if (color == 1) {
+                        blackScore += liberties.size();
+                    } else {
+                        whiteScore += liberties.size();
+                    }
+                } else {
+                    if (color == 1) {
+                        whiteScore += group.size();
+                    } else {
+                        blackScore += group.size();
+                    }
+                }
+                for (auto &liber : liberties) {
+                    if (color == 0) blackLiberties.push_back(liber);
+                    else whiteLiberties.push_back(liber);
+                }
+            }
+        }
+    }
+    repaint();
+    return {blackScore, whiteScore};
+}
