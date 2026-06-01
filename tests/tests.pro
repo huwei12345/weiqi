@@ -1,16 +1,7 @@
-QT += testlib widgets
-CONFIG += c++14
+TEMPLATE = subdirs
+SUBDIRS += \
+    test_settingpage \
+    test_sgfparser
 
-INCLUDEPATH += $$PWD/..
-
-SOURCES += \
-    test_settingpage.cpp \
-    $$PWD/../settingpage.cpp
-
-HEADERS += \
-    $$PWD/../settingpage.h
-
-FORMS += \
-    $$PWD/../settingpage.ui
-
-TARGET = test_settingpage
+test_settingpage.file = test_settingpage.pro
+test_sgfparser.file = test_sgfparser.pro

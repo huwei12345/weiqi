@@ -62,33 +62,24 @@ public:
         return parseSGF(ss.str(), setupInfo);
     }
 
-private:
+public:
     std::shared_ptr<SGFTreeNode> parseSGF(const std::string& sgf, std::map<std::string, std::string> &setupInfo) {
         auto root = std::make_shared<SGFTreeNode>();
         root->boardHistory.assign(BOARDWIDTH, std::vector<Piece>(BOARDWIDTH));
         size_t pos = 0;
 
-        parseSetupInfo(sgf, pos, root, setupInfo);
-        // 处理主局面和分支
-        int moveNum = 1;
+        parseSetupInfo(sgf, pos, setupInfo);
         root->parent.reset();
-        parseBranch(sgf, pos, root, moveNum);
-        qDebug() << "get " << moveNum << " piece";
+        parseBranch(sgf, pos, root);
         return root;
     }
 
-    void parseSetupInfo(const std::string& sgf, size_t& pos, std::shared_ptr<SGFTreeNode>& node, std::map<std::string, std::string> &setupInfo) {
-        // 解析开局信息，直到遇到第一对括号 '(' 为止
+    void parseSetupInfo(const std::string& sgf, size_t& pos, std::map<std::string, std::string> &setupInfo) {
         pos += 2;
-        bool startFlag = 0;
         while (pos < sgf.size()) {
-            char s = sgf[pos];
-            // 解析开局的每一项（键值对）
-            if (sgf[pos] == (char)';' || sgf[pos] == '(') {
+            if (sgf[pos] == ';' || sgf[pos] == '(') {
                 break;
             }
-
-            // 检查是否为有效的键值对
             size_t keyStart = pos;
             size_t keyEnd = sgf.find('[', keyStart);
             if (keyEnd == std::string::npos) break;
@@ -125,29 +116,23 @@ private:
         }
     }
 
-    void parseBranch(const std::string& sgf, size_t& pos, std::shared_ptr<SGFTreeNode> node, int& moveNum) {
+    void parseBranch(const std::string& sgf, size_t& pos, std::shared_ptr<SGFTreeNode> node) {
         std::shared_ptr<SGFTreeNode> cur = node;
-        std::shared_ptr<SGFTreeNode> ptr = nullptr;
         while (pos < sgf.size()) {
-            // 查找'('标记分支的开始
-            char s = sgf[pos];
             if (sgf[pos] == '(') {
-                ++pos; // Skip the '('
-                // 递归解析当前分支
-                int treemoveNum = 1;
-                parseBranch(sgf, pos, cur, treemoveNum);
+                ++pos;
+                parseBranch(sgf, pos, cur);
             }
-            // 处理棋谱（B[]和W[]表示的黑白棋子）
             else if (sgf[pos] == 'B' || sgf[pos] == 'W') {
-                char color = sgf[pos]; // 'B' -> Black, 'W' -> White
-                ++pos; // Skip the color character
+                char color = sgf[pos];
+                ++pos;
                 if (sgf[pos] == '[') {
-                    ++pos; // Skip the '['
+                    ++pos;
                     size_t end_pos = sgf.find(']', pos);
                     if (end_pos != std::string::npos) {
                         std::string move = sgf.substr(pos, end_pos - pos);
-                        int x = move[0] - 'a';  // 假设字母代表行列，例如a表示0行
-                        int y = move[1] - 'a';  // 同理列
+                        int x = move[0] - 'a';
+                        int y = move[1] - 'a';
                         Piece piece;
                         piece.row = y;
                         piece.col = x;
@@ -155,22 +140,16 @@ private:
                         auto newNode = std::make_shared<SGFTreeNode>();
                         newNode->move = piece;
                         newNode->parent = cur;
-                        if (ptr == nullptr) {
-                            ptr = newNode;
-                        }
                         cur->branches.push_back(newNode);
                         cur = newNode;
-                        pos = end_pos + 1; // Skip the ']'
+                        pos = end_pos + 1;
                     }
                 }
             }
-            // 如果遇到无关的字符跳过
             else if (sgf[pos] == ';') {
-                ++pos;  // Skip the ';' for next moves or branch
+                ++pos;
             }
-            // 结束条件
-            else if (sgf[pos] == ')'){
-                // ")"
+            else if (sgf[pos] == ')') {
                 ++pos;
                 break;
             }
