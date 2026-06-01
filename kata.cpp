@@ -22,6 +22,13 @@ Kata::Kata(std::vector<std::vector<Piece> > *board) : mBoard(board)
     isYingYan = false;
 }
 
+void Kata::setPaths(const QString &exePath, const QString &modelPath, const QString &configPath)
+{
+    mExePath = exePath;
+    mModelPath = modelPath;
+    mConfigPath = configPath;
+}
+
 // 解析 showboard 输出并生成 19x19 的二维棋盘数组
 void Kata::parseShowboard(const QString &showboardOutput, std::vector<std::vector<Piece>> &board) {
     // 去除无关信息，获取棋盘部分（假设每行棋盘信息为19个字符）
@@ -83,18 +90,18 @@ void Kata::parseShowboard(const QString &showboardOutput, std::vector<std::vecto
 
 int Kata::startKata() {
     kataGoProcess = new QProcess(this);
-    // 设置 KataGo 可执行文件的路径
-    // D:\download\katago-v1.15.0-eigen-windows-x64
-    // kata1-b6c96-s938496-d1208807.txt.gz
-    QString kataGoPath = "D:\\download\\katago-v1.15.3-eigen-windows-x64\\katago.exe";  // 替换为你的katago可执行文件的路径
 
-    // 配置模型和配置文件路径
-    QString modelFilePath = "D:\\download\\katago-v1.15.3-eigen-windows-x64\\kata1-b15c192-s1672170752-d466197061.txt.gz"; // 替换为你的模型文件路径
-    QString configFilePath = "D:\\download\\katago-v1.15.3-eigen-windows-x64\\default_gtp.cfg";  // 替换为你的配置文件路径
+    QString kataGoPath = mExePath;
+    QString modelFilePath = mModelPath;
+    QString configFilePath = mConfigPath;
 
-    // 传递启动参数
+    if (kataGoPath.isEmpty() || modelFilePath.isEmpty() || configFilePath.isEmpty()) {
+        qDebug() << "KataGo paths not configured. Please set paths in Settings.";
+        return -1;
+    }
+
     QStringList arguments;
-    arguments << "gtp"                // 使用 GTP (Go Text Protocol) 模式
+    arguments << "gtp"
               << "-model" << modelFilePath
               << "-config" << configFilePath;
 

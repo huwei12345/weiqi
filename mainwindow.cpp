@@ -54,6 +54,7 @@ MainWindow::MainWindow(QWidget *parent)
         mRunAutoTimer->start();
     } );
     mKata = new Kata(&goWidget->board);
+    mKata->setPaths(mSoftSetting->kataExePath(), mSoftSetting->kataModelPath(), mSoftSetting->kataConfigPath());
     mKataThread = new QThread(this);
     mKataThread->start();
     connect(goWidget, &GoBoardWidget::getAIPiece, this, &MainWindow::getAIPiece);

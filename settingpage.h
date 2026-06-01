@@ -2,6 +2,7 @@
 #define SETTINGPAGE_H
 
 #include <QWidget>
+#include <QSettings>
 
 namespace Ui {
 class SettingPage;
@@ -15,12 +16,19 @@ public:
     explicit SettingPage(QWidget *parent = nullptr);
     ~SettingPage();
 
+    QString kataExePath() const;
+    QString kataModelPath() const;
+    QString kataConfigPath() const;
+
 private slots:
     void on_buttonBox_accepted();
 
     void on_buttonBox_rejected();
 
 private:
+    void loadSettings();
+    void saveSettings();
+
     Ui::SettingPage *ui;
 };
 

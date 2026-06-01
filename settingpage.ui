@@ -96,6 +96,48 @@
       <item row="2" column="1">
        <widget class="QFontComboBox" name="fontComboBox"/>
       </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="label_kataExe">
+        <property name="text">
+         <string>KataGo 路径</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QLineEdit" name="lineEdit_kataExe">
+        <property name="placeholderText">
+         <string>选择 katago.exe</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="label_kataModel">
+        <property name="text">
+         <string>模型文件</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QLineEdit" name="lineEdit_kataModel">
+        <property name="placeholderText">
+         <string>选择神经网络模型文件</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="label_kataConfig">
+        <property name="text">
+         <string>配置文件</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QLineEdit" name="lineEdit_kataConfig">
+        <property name="placeholderText">
+         <string>选择 KataGo 配置文件</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

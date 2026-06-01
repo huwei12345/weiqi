@@ -96,6 +96,7 @@ class Kata : public QObject
 public:
     Kata();
     Kata(std::vector<std::vector<Piece>> *board);
+    void setPaths(const QString &exePath, const QString &modelPath, const QString &configPath);
     int test();
     void parseShowboard(const QString &showboardOutput, std::vector<std::vector<Piece>> &board);
     std::vector<std::vector<Piece>> *mBoard;
@@ -130,6 +131,10 @@ private:
     bool isYingYan;
     ThreadSafeQueue<QString>* mYinYanOutputQueue;
     QList<MoveAnalysis> analysisList;
+
+    QString mExePath;
+    QString mModelPath;
+    QString mConfigPath;
 };
 
 #endif // KATA_H
