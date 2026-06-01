@@ -748,3 +748,201 @@ void GoBoardWidget::calcGame(std::vector<std::vector<Piece>> & boarder, bool fir
         calcGame(newBoard, true);
     }
 }
+
+bool GoBoardWidget::bfs(int x, int y, int color, std::set<std::pair<int, int>>& group, std::set<std::pair<int, int>>& liberties, std::set<std::pair<int, int>>& eyes) {
+    std::queue<std::pair<int, int>> q;
+    q.push({x, y});
+    group.insert({x, y});
+
+    while (!q.empty()) {
+        std::pair<int, int> p = q.front();
+        q.pop();
+        bool isSpace = board[p.first][p.second].color == 2 ? true : false;
+        if (!isSpace) {
+            for (int i = 0; i < 4; i++) {
+                int nx = p.first + dx[i];
+                int ny = p.second + dy[i];
+                if (!isValid(nx, ny)) continue;
+                if (board[nx][ny].color == color && group.find({nx, ny}) == group.end()) {
+                    group.insert({nx, ny});
+                    q.push({nx, ny});
+                } else if (board[nx][ny].color == 2 && liberties.find({nx, ny}) == liberties.end()) {
+                    liberties.insert({nx, ny});
+                    q.push({nx, ny});
+                } else if (board[nx][ny].color != color) {
+                    continue;
+                }
+            }
+        }
+        else {
+            // 空格：考虑虎口连接
+            int hukou = 0;
+            for (int i = 0; i < 4; i++) {
+                int nx = p.first + dx[i];
+                int ny = p.second + dy[i];
+                if (!isValid(nx, ny)) continue;
+                if (board[nx][ny].color == color) {
+                    hukou++;
+                }
+            }
+            if (hukou >= 3) {
+                for (int i = 0; i < 4; i++) {
+                    int nx = p.first + dx[i];
+                    int ny = p.second + dy[i];
+                    if (!isValid(nx, ny)) continue;
+                    if (board[nx][ny].color == color && group.find({nx, ny}) == group.end()) {
+                        q.push({nx, ny});
+                        group.insert({nx, ny});
+                    }
+                }
+            }
+        }
+    }
+
+    // 判断是否有眼
+    std::vector<std::vector<int>> book(19, std::vector<int>(19, 0));
+    int maxEyeSize = 0;
+    for (auto& liberty : liberties) {
+        int ex = liberty.first;
+        int ey = liberty.second;
+        if (book[ex][ey] == 1) continue;
+        std::queue<std::pair<int, int>> que;
+        int eyeSize = 0;
+        book[ex][ey] = 1;
+        que.push({ex, ey});
+        bool isEyes = false;
+        while (!que.empty()) {
+            auto p = que.front();
+            que.pop();
+            int tx = p.first;
+            int ty = p.second;
+            for (int i = 0; i < 4; i++) {
+                int rx = tx + dx[i];
+                int ry = ty + dy[i];
+                if (isValid(rx, ry) && liberties.find({rx, ry}) != liberties.end() && book[rx][ry] == 0) {
+                    book[rx][ry] = 1;
+                    que.push({rx, ry});
+                }
+            }
+            if (isEye(tx, ty, color)) {
+                isEyes = true;
+                eyeSize++;
+                ex = tx;
+                ey = ty;
+            }
+        }
+        if (isEyes) eyes.insert({ex, ey});
+        maxEyeSize = std::max(maxEyeSize, eyeSize);
+    }
+    for (auto r : eyes) {
+        qDebug() << "eye " << showPiece(r.first, r.second, 2);
+    }
+    qDebug() << "eysNum " << eyes.size() << " maxEyeSize = " << maxEyeSize;
+    return (eyes.size() >= 2 || maxEyeSize >= 5);
+}
+
+bool GoBoardWidget::showSGF(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* parent, int compress, bool isBranch) {
+    if (node == root && node != nullptr) {
+        bool flag = false;
+        for (auto p : root->branches) {
+            auto oldBorder = board;
+            auto oldHistoryNode = historyNode;
+            if (flag == false) {
+                if (root->branches.size() <= 1) {
+                    showSGF(p, nullptr, 0, 0);
+                }
+                else {
+                    showSGF(p, nullptr, 1, 0);
+                }
+                flag = true;
+            }
+            else {
+                showSGF(p, nullptr, 1, 1);
+            }
+            board = oldBorder;
+            historyNode = oldHistoryNode;
+        }
+        return true;
+    }
+    QTreeWidgetItem* item = nullptr;
+
+    if (compress == 1) {
+        Piece& piece = node->move;
+        putPiece(node, isBranch, board);
+        item = new QTreeWidgetItem;
+        QString str = colToChar(piece.col) + QString::number(19 - piece.row) + " " + (piece.color == 0 ? "B" : "W");
+        QString str2 = QString::number(node->moveNum) + "  ";
+        item->setText(0, str);
+        item->setText(1, str2);
+        treeItemMap[node] = item;
+        TreeData data;
+        data.node = node;
+        data.index = node->moveNum;
+        QVariant variant = QVariant::fromValue(data);
+        item->setData(0, 1, variant);
+        if (parent == nullptr) {
+            pieceTree->addTopLevelItem(item);
+        }
+        else {
+            parent->addChild(item);
+        }
+        if (node->branches.size() == 0) {
+            return true;
+        }
+        else if (node->branches.size() == 1) {
+            showSGF(node->branches[0], item, 0, 0);
+        }
+        else {
+            for (int i = 0; i < (int)node->branches.size(); i++) {
+                auto oldBorder = board;
+                auto oldHistoryNode = historyNode;
+                if (i == 0)
+                    showSGF(node->branches[i], item, 1, 0);
+                else
+                    showSGF(node->branches[i], item, 1, 1);
+                board = oldBorder;
+                historyNode = oldHistoryNode;
+            }
+        }
+    }
+    else {
+        while (1) {
+            Piece& piece = node->move;
+            putPiece(node, isBranch, board);
+            item = new QTreeWidgetItem;
+            QString str = colToChar(piece.col) + QString::number(19 - piece.row) + " " + (piece.color == 0 ? "B" : "W");
+            QString str2 = QString::number(node->moveNum) + "  ";
+            item->setText(0, str);
+            item->setText(1, str2);
+            treeItemMap[node] = item;
+            TreeData data;
+            data.node = node;
+            data.index = node->moveNum;
+            QVariant variant = QVariant::fromValue(data);
+            item->setData(0, 1, variant);
+            if (parent == nullptr)
+                pieceTree->addTopLevelItem(item);
+            else
+                parent->addChild(item);
+            if (node->branches.size() == 0) {
+                break;
+            }
+            else if (node->branches.size() == 1) {
+                node = node->branches[0];
+                continue;
+            }
+            else {
+                for (int i = 1; i < (int)node->branches.size(); i++) {
+                    auto oldBorder = board;
+                    auto oldHistoryNode = historyNode;
+                    showSGF(node->branches[i], item, 1, 1);
+                    board = oldBorder;
+                    historyNode = oldHistoryNode;
+                }
+                showSGF(node->branches[0], parent, 0, 0);
+                break;
+            }
+        }
+    }
+    return true;
+}
