@@ -262,3 +262,489 @@ void GoBoardWidget::updateTrySeq(QPainter& painter, int gridSize) {
     painter.setPen(penold);
 }
 
+void GoBoardWidget::paintEvent(QPaintEvent *event) {
+    Q_UNUSED(event)
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+
+    int boardSize = 19;
+    int margin = 30;
+    int gridSize = (width() - 2 * margin) / boardSize;
+
+    // 绘制棋盘背景
+    painter.fillRect(margin, margin, width() - 2 * margin, height() - 2 * margin, QColor(255, 223, 186));
+
+    // 绘制棋盘线条
+    QPen pen;
+    pen.setColor(Qt::black);
+    pen.setWidth(2);
+    painter.setPen(pen);
+    for (int i = 0; i < boardSize; ++i) {
+        painter.drawLine(margin + gridSize * i, margin, margin + gridSize * i, height() - margin * 2 - 10);
+        painter.drawLine(margin, margin + gridSize * i, width() - margin * 2 - 10, margin + gridSize * i);
+    }
+
+    // 标注棋盘线数字字母
+    QFont font = painter.font();
+    font.setPointSize(10);
+    painter.setFont(font);
+    for (int i = 0; i < boardSize; ++i) {
+        int x = margin + gridSize * i + gridSize / 2 - 20;
+        int y = margin - 10;
+        painter.drawText(x, y, colToChar(i));
+    }
+    for (int i = 0; i < boardSize; ++i) {
+        int x = margin - 25;
+        int y = margin + gridSize * i + gridSize / 2 - 15;
+        if (i >= 0)
+            painter.drawText(x, y, QString::number(19 - i));
+    }
+
+    // 绘制AI分析
+    paintAIAnalyze(painter, gridSize);
+
+    // 绘制棋子
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            if (board[i][j].color == 1) {
+                painter.drawPixmap(margin + j * gridSize - whitePiece.width() / 2,
+                               margin + i * gridSize - whitePiece.height() / 2,
+                               whitePiece);
+            }
+            else if (board[i][j].color == 0) {
+                painter.drawPixmap(margin + j * gridSize - blackPiece.width() / 2,
+                                   margin + i * gridSize - blackPiece.height() / 2,
+                                   blackPiece);
+            }
+        }
+    }
+
+    // 跟新手数显示
+    if (mShouShuState == SHOWSHOUSHU) {
+        if (mTryMode == false) {
+            updateMoveLabel(painter, gridSize);
+        }
+        else {
+            updateTrySeq(painter, gridSize);
+        }
+    }
+
+    for (auto p : filedLiberties) {
+        painter.setBrush(QBrush(Qt::green));
+        painter.drawRect(margin + p.second * gridSize - 6, margin + p.first * gridSize - 6, 12, 12);
+    }
+
+    // 绘制领地归属标记
+    std::vector<std::vector<bool>> visited(HEIGHT, std::vector<bool>(WIDTH, false));
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            if (indexMap[i][j] != nullptr && visited[i][j] == false) {
+                auto liber = indexMap[i][j];
+                if (liber->color == 2) {
+                    for (auto p : liber->pieceFiled) {
+                        visited[p.first][p.second] = true;
+                        if (liber->belong == 0) {
+                            painter.setBrush(QBrush(Qt::black));
+                            painter.drawRect(margin + p.second * gridSize - 6, margin + p.first * gridSize - 6, 12, 12);
+                        }
+                        else if (liber->belong == 1) {
+                            painter.setBrush(QBrush(Qt::white));
+                            painter.drawRect(margin + p.second * gridSize - 6, margin + p.first * gridSize - 6, 12, 12);
+                        }
+                        else {
+                            // 共有区域用黑白三角形表示
+                            painter.setBrush(QBrush(Qt::black));
+                            QPoint points1[3] = {
+                                QPoint(margin + p.second * gridSize - 6, margin + p.first * gridSize - 6),
+                                QPoint(margin + p.second * gridSize - 6, margin + p.first * gridSize + 6),
+                                QPoint(margin + p.second * gridSize + 6, margin + p.first * gridSize + 6)
+                            };
+                            painter.drawPolygon(points1, 3);
+
+                            painter.setBrush(QBrush(Qt::white));
+                            QPoint points2[3] = {
+                                QPoint(margin + p.second * gridSize + 6, margin + p.first * gridSize + 6),
+                                QPoint(margin + p.second * gridSize - 6, margin + p.first * gridSize - 6),
+                                QPoint(margin + p.second * gridSize + 6, margin + p.first * gridSize - 6)
+                            };
+                            painter.drawPolygon(points2, 3);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // AI ownership 显示
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            if (ownership[i][j] == 0) {
+                painter.setBrush(QBrush(Qt::yellow));
+                painter.drawRect(margin + j * gridSize - 6, margin + i * gridSize - 6, 12, 12);
+            }
+            else if (ownership[i][j] == 1) {
+                painter.setBrush(QBrush(Qt::gray));
+                painter.drawRect(margin + j * gridSize - 6, margin + i * gridSize - 6, 12, 12);
+            }
+        }
+    }
+
+    // 将virtualBoard中的子以虚子显示
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            if (mVirtualBoard[i][j].color == 1) {
+                painter.drawPixmap(margin + j * gridSize - whitePiece.width() / 2,
+                               margin + i * gridSize - whitePiece.height() / 2,
+                               mVirWhitePiece);
+            }
+            else if (mVirtualBoard[i][j].color == 0) {
+                painter.drawPixmap(margin + j * gridSize - blackPiece.width() / 2,
+                                   margin + i * gridSize - blackPiece.height() / 2,
+                                   mVirBlackPiece);
+            }
+        }
+    }
+    updateVirtualMoveLabel(painter, gridSize, mVirtualBoard);
+
+    // 终局判定结果绘制
+    if (hasJudgeCalc) {
+        for (int i = 0; i < 19; i++) {
+            for (int j = 0; j < 19; j++) {
+                if (judgeCalcBoard[i][j] == 0) {
+                    painter.setBrush(QBrush(Qt::black));
+                    painter.drawRect(margin + j * gridSize - 6, margin + i * gridSize - 6, 12, 12);
+                }
+                else if (judgeCalcBoard[i][j] == 1) {
+                    painter.setBrush(QBrush(Qt::white));
+                    painter.drawRect(margin + j * gridSize - 6, margin + i * gridSize - 6, 12, 12);
+                }
+            }
+        }
+    }
+
+    // 鼠标悬浮位置预览
+    if (!mTryMode) {
+        if (hoverRow != -1 && hoverCol != -1 && isValid(hoverRow, hoverCol)) {
+            if (currentPlayer == BLACK) {
+                painter.setBrush(QBrush(Qt::black));
+                painter.drawRect(margin + hoverCol * gridSize - 5, margin + hoverRow * gridSize - 5, 10, 10);
+            }
+            else {
+                painter.setBrush(QBrush(Qt::white));
+                painter.drawRect(margin + hoverCol * gridSize - 5, margin + hoverRow * gridSize - 5, 10, 10);
+            }
+        }
+    }
+    else {
+        if (hoverRow != -1 && hoverCol != -1 && isValid(hoverRow, hoverCol)) {
+            if (mTryColor == 0) {
+                painter.setBrush(QBrush(Qt::black));
+                painter.drawRect(margin + hoverCol * gridSize - 5, margin + hoverRow * gridSize - 5, 10, 10);
+            }
+            else {
+                painter.setBrush(QBrush(Qt::white));
+                painter.drawRect(margin + hoverCol * gridSize - 5, margin + hoverRow * gridSize - 5, 10, 10);
+            }
+        }
+    }
+}
+
+void GoBoardWidget::onKeyPressEvent(QKeyEvent *event) {
+    if (event->key() == Qt::Key_Z && event->modifiers() == Qt::ControlModifier) {
+        undo();
+    } else if (event->key() == Qt::Key_X && event->modifiers() == Qt::ControlModifier) {
+        redo();
+    } else if (event->key() == Qt::Key_E && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        if (isOccupied(row, col)) {
+            qDebug() << "not black";
+            return;
+        }
+        qDebug() << showPiece(row, col, 2) << " is BEye ? " << isEye(row, col, 0);
+        qDebug() << showPiece(row, col, 2) << " is WEye ? " << isEye(row, col, 1);
+    } else if (event->key() == Qt::Key_R && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        std::vector<std::vector<Piece>> ans;
+        remember(board, row, col, currentPlayer, mStepN, ans);
+    } else if (event->key() == Qt::Key_T && event->modifiers() == Qt::ControlModifier) {
+        passOnePiece();
+    } else if ((event->key() == Qt::Key_B || event->key() == Qt::Key_W) && event->modifiers() == Qt::ControlModifier) {
+        if (!mTryMode) {
+            qDebug() << "please open TryMode";
+            return;
+        }
+        bool isBlack = (event->key() == Qt::Key_B);
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        if (!isValid(row, col)) {
+            return;
+        }
+        if (isOccupied(row, col)) {
+            return;
+        }
+        qDebug() << "putPiece " << showPiece(row, col, isBlack ? 0 : 1);
+        putPieceTry(row, col, isBlack ? 0 : 1);
+        if (seqIndex != -1 && seqIndex < (int)mTryModeSeq.size() - 1) {
+            mTryModeSeq.erase(mTryModeSeq.begin() + seqIndex + 1, mTryModeSeq.end());
+        }
+        mTryModeSeq.emplace_back(row, col, isBlack ? 0 : 1);
+        seqIndex++;
+        while (!redoTryStack.empty()) {
+            redoTryStack.pop();
+        }
+        undoTryStack.push(board);
+        mTryMode = true;
+        repaint();
+    } else if (event->key() == Qt::Key_D && event->modifiers() == Qt::ControlModifier) {
+        auto item = pieceTree->currentItem();
+        if (item == nullptr) {
+            return;
+        }
+        deleteSGFTreeItem(item);
+        repaint();
+    } else if (event->key() == Qt::Key_J && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        closeVirtualStep();
+        remember2(board, row, col, currentPlayer, mStepN, mVirtualAns);
+        if (mVirtualAns.size() != 0) {
+            mVirtualOpen = true;
+            mVirtualMax = mVirtualAns.size();
+            mVirtualIndex = (mVirtualIndex + 1) % mVirtualMax;
+            showInVirtualPiece(mVirtualAns, mVirtualIndex);
+            repaint();
+            mVirtualRow = row;
+            mVirtualCol = col;
+            mVirtualColor = currentPlayer;
+        }
+    } else if (event->key() == Qt::Key_K && event->modifiers() == Qt::ControlModifier) {
+        closeVirtualStep();
+        repaint();
+    } else if (event->key() == Qt::Key_L && event->modifiers() == Qt::ControlModifier) {
+        if (mVirtualOpen) {
+            mVirtualIndex = (mVirtualIndex + 1) % mVirtualMax;
+            showInVirtualPiece(mVirtualAns, mVirtualIndex);
+            repaint();
+        }
+    } else if (event->key() == Qt::Key_G && event->modifiers() == Qt::ControlModifier) {
+        if (hasCalc == false) {
+            calcGame(board, false);
+            hasCalc = true;
+        }
+        else {
+            hasCalc = false;
+            clearCalcResult();
+            return;
+        }
+        repaint();
+    } else if (event->key() == Qt::Key_Y && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        qDebug() << showPiece(row, col);
+        std::shared_ptr<Filed> fd = indexMap[row][col];
+        filedLiberties = fd->pieceFiled;
+        if (fd) {
+            if (aliveFiled.count(fd)) {
+                qDebug() << "isAlive";
+            }
+            else {
+                qDebug() << "no Alive";
+            }
+        }
+        else {
+            qDebug() << "error";
+        }
+    }
+    else if (event->key() == Qt::Key_H && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        if (board[row][col].color != 2) {
+            qDebug() << canbeZhengzi(board, row, col);
+        }
+    } else if (event->key() == Qt::Key_M && event->modifiers() == Qt::ControlModifier) {
+        int margin = 30;
+        int gridSize = (width() - 2 * margin) / 19;
+        QPoint mousePos = this->mapFromGlobal(QCursor::pos());
+        int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
+        int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
+        std::vector<std::vector<Piece>> ans;
+        remember3(board, row, col, currentPlayer, mStepN, ans);
+    } else if (event->key() == Qt::Key_N && event->modifiers() == Qt::ControlModifier) {
+        if (mVirtualOpen) {
+            clearXuanDian();
+        }
+        else {
+            showXuanDian();
+        }
+    } else if (event->key() == Qt::Key_I && event->modifiers() == Qt::ControlModifier) {
+        if (mVirtualOpen) {
+            clearXuanDian();
+        }
+        else {
+            showXuanDianGraph();
+        }
+    }
+}
+
+void GoBoardWidget::calcGame(std::vector<std::vector<Piece>> & boarder, bool firstTime) {
+    clearCalcResult();
+    std::vector<std::vector<bool>> visited(HEIGHT, std::vector<bool>(WIDTH, false));
+
+    // 获取所有的块：白棋块、黑棋块、气块
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            if (indexMap[i][j] == nullptr) {
+                std::shared_ptr<Filed> fd = floodFill7(boarder, i, j);
+                for (auto p : fd->pieceFiled) {
+                    indexMap[p.first][p.second] = fd;
+                }
+                if (boarder[i][j].color == 0) {
+                    blackFiled.push_back(fd);
+                } else if (boarder[i][j].color == 1) {
+                    whiteFiled.push_back(fd);
+                } else {
+                    spaceFiled.push_back(fd);
+                }
+            }
+        }
+    }
+
+    // 获取棋块之间、棋块与周围气的关系
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            for (int k = 0; k < 4; k++) {
+                int nx = i + dx[k];
+                int ny = j + dy[k];
+                if (isValid(nx, ny)) {
+                    // 周围的气
+                    if (boarder[i][j].color == 2 && boarder[nx][ny].color != 2) {
+                        if (std::find(indexMap[nx][ny]->aceFiled.begin(), indexMap[nx][ny]->aceFiled.end(), indexMap[i][j]) == indexMap[nx][ny]->aceFiled.end()) {
+                            indexMap[nx][ny]->aceFiled.push_back(indexMap[i][j]);
+                        }
+                    }
+                    // 周围的区域
+                    else if (boarder[i][j].color != 2 && boarder[nx][ny].color == 2) {
+                        if (std::find(indexMap[nx][ny]->roundFiled.begin(), indexMap[nx][ny]->roundFiled.end(), indexMap[i][j]) == indexMap[nx][ny]->roundFiled.end()) {
+                            indexMap[nx][ny]->roundFiled.push_back(indexMap[i][j]);
+                        }
+                    }
+                    // 非同色相邻
+                    else if (boarder[nx][ny].color + boarder[i][j].color == 1) {
+                        if (std::find(indexMap[nx][ny]->neighborFiled.begin(), indexMap[nx][ny]->neighborFiled.end(), indexMap[i][j]) == indexMap[nx][ny]->neighborFiled.end()) {
+                            indexMap[nx][ny]->neighborFiled.push_back(indexMap[i][j]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 判断活棋，其他添加到未知列表fuzz
+    for (auto p : blackFiled) {
+        bool ret = isAlive(boarder, p);
+        if (ret) {
+            p->alived = true;
+            aliveFiled.insert(p);
+        }
+        else {
+            fuzzFiled.insert(p);
+        }
+    }
+    for (auto p : whiteFiled) {
+        bool ret = isAlive(boarder, p);
+        if (ret) {
+            p->alived = true;
+            aliveFiled.insert(p);
+        }
+        else {
+            fuzzFiled.insert(p);
+        }
+    }
+
+    // 双活还是死棋判定
+    int lastSize = -1;
+    while (fuzzFiled.size() != 0 && lastSize != (int)fuzzFiled.size()) {
+        lastSize = fuzzFiled.size();
+        for (auto filed = fuzzFiled.begin(); filed != fuzzFiled.end(); ) {
+            if ((*filed)->pieceFiled.size() == 1) {
+                deadFiled.insert(*filed);
+                (*filed)->clear();
+                filed = fuzzFiled.erase(filed);
+                continue;
+            }
+            else {
+                std::vector<std::shared_ptr<Filed>> winResult;
+                std::vector<std::shared_ptr<Filed>> loseResult;
+                std::vector<std::shared_ptr<Filed>> balanceResult;
+                isShuanghuoOrDead(boarder, *filed, winResult, loseResult, balanceResult);
+                if (winResult.size() != 0) {
+                    for (auto t : winResult) {
+                        fuzzFiled.erase(t);
+                        aliveFiled.insert(t);
+                    }
+                }
+                if (loseResult.size() != 0) {
+                    for (auto t : loseResult) {
+                        fuzzFiled.erase(t);
+                        deadFiled.insert(t);
+                    }
+                }
+                if (balanceResult.size() != 0) {
+                    // 将二者的公气标注为平分
+                }
+                if (winResult.size() != 0 || loseResult.size() != 0) {
+                    break;
+                }
+                if (winResult.size() == 0 && loseResult.size() == 0 && balanceResult.size() == 0) {
+                    filed++;
+                }
+            }
+        }
+    }
+
+    // 活棋周围被完全包围的空格归属
+    for (auto r : aliveFiled) {
+        int color = r->color;
+        for (auto ace : r->aceFiled) {
+            if (surround(boarder, color, ace)) {
+                ace->belong = r->color;
+            }
+        }
+    }
+
+    qDebug() << "Calc Over : lastSize " << lastSize;
+    if (lastSize == 0) {
+        return;
+    }
+
+    // 筛掉死棋，重新计算
+    std::vector<std::vector<Piece>> newBoard = boarder;
+    for (auto r : deadFiled) {
+        for (auto x : r->pieceFiled) {
+            newBoard[x.first][x.second].color = 2;
+        }
+    }
+    if (firstTime == false) {
+        calcGame(newBoard, true);
+    }
+}
