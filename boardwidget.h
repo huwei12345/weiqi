@@ -2981,79 +2981,6 @@ public:
         return b[0] || b[1] || b[2] || b[3];
     }
 
-    //不考虑虎口连接，只考虑直连
-    bool floodFill2(int x, int y, std::vector<std::vector<bool>>& visited, int& blackTerritory, int& whiteTerritory, int spaceTerritory, std::set<std::pair<int, int>>& liberties) {
-        std::stack<std::pair<int, int>> stack;
-        stack.push({x, y});
-        int color = board[x][y].color;
-        visited[x][y] = true;
-        bool isBordered = true;  // 检查该区域是否被边界围住
-        while (!stack.empty()) {
-            std::pair<int, int> pos = stack.top();
-            stack.pop();
-            liberties.insert({pos.first, pos.second});
-            for (int i = 0; i < 4; i++) {
-                int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                if (isValid(newX, newY)) {
-                    if (board[newX][newY].color == color && visited[newX][newY] == false) {
-                        stack.push({newX, newY});
-                        visited[newX][newY] = true;
-                    } if (board[newX][newY].color == 0) {
-                        blackTerritory++;
-                    } else if (board[newX][newY].color == 1) {
-                        whiteTerritory++;
-                    } else if (board[newX][newY].color == 2) {
-                        spaceTerritory++;
-                    }
-                }
-            }
-        }
-        return isBordered;
-    }
-
-    //能整体连片，但是不能推理两块棋是否相连。
-    bool floodFill3(int x, int y, std::vector<std::vector<bool>>& visited, int& blackTerritory, int& whiteTerritory, int spaceTerritory, std::set<std::pair<int, int>>& liberties) {
-        std::stack<std::pair<int, int>> stack;
-        stack.push({x, y});
-        int color = board[x][y].color;
-        visited[x][y] = true;
-        bool isBordered = true;  // 检查该区域是否被边界围住
-        std::vector<std::vector<bool>> Spacevisited(HEIGHT, std::vector<bool>(WIDTH, false));
-        while (!stack.empty()) {
-            std::pair<int, int> pos = stack.top();
-            stack.pop();
-            liberties.insert({pos.first, pos.second});
-            for (int i = 0; i < 4; i++) {
-                int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                if (isValid(newX, newY)) {
-                    if (board[newX][newY].color == color && visited[newX][newY] == false) {
-                        stack.push({newX, newY});
-                        visited[newX][newY] = true;
-                    } if (board[newX][newY].color == 0) {
-                        blackTerritory++;
-                    } else if (board[newX][newY].color == 1) {
-                        whiteTerritory++;
-                    } else if (board[newX][newY].color == 2) {
-                        if (Spacevisited[newX][newY] == false) {
-                            spaceTerritory++;
-                            for (int i = 0; i < 4; i++) {
-                               int nx = newX + dx[i];
-                               int ny = newY + dy[i];
-                               if (!isValid(nx, ny)) continue;
-                               if (board[nx][ny].color == color && visited[nx][ny] == false) {
-                                   stack.push({nx, ny});
-                                   visited[nx][ny] = true;
-                               }
-                            }
-                            Spacevisited[newX][newY] = true;
-                        }
-                    }
-                }
-            }
-        }
-        return isBordered;
-    }
-
     //能整体连片，能推理两块棋是否相连。
     bool floodFill4(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties) {
         std::stack<std::pair<int, int>> stack;
@@ -3168,85 +3095,6 @@ public:
     }
 
 
-    //能整体连片，能推理两块棋是否相连。
-    bool floodFill6(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties) {
-        std::stack<std::pair<int, int>> stack;
-        stack.push({x, y});
-        int color = board[x][y].color;
-        visited[x][y] = true;
-        bool isBordered = true;  // 检查该区域是否被边界围住
-        std::vector<std::vector<bool>> Spacevisited(HEIGHT, std::vector<bool>(WIDTH, false));
-        std::vector<std::vector<bool>> Othervisited(HEIGHT, std::vector<bool>(WIDTH, false));
-        while (!stack.empty()) {
-            std::pair<int, int> pos = stack.top();
-            stack.pop();
-            liberties.insert({pos.first, pos.second});
-            for (int i = 0; i < 4; i++) {
-                int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                if (isValid(newX, newY)) {
-                    if (board[newX][newY].color == color && visited[newX][newY] == false) {
-                        stack.push({newX, newY});
-                        visited[newX][newY] = true;
-                        territory[color]++;
-                    } else if (board[newX][newY].color == !color) {
-                        if (Othervisited[newX][newY] == true) {
-                            continue;
-                        }
-                        Othervisited[newX][newY] = true;
-                        territory[!color]++;
-                        int ace = getAceOfPoint(board, newX, newY, !color);
-                        //绝对判定，当然可能存在倒扑
-                        if (ace == 1) {
-                            for (int i = 0; i < 4; i++) {
-                               int nx = newX + dx[i];
-                               int ny = newY + dy[i];
-                               if (!isValid(nx, ny)) continue;
-                               if (board[nx][ny].color == color && visited[nx][ny] == false) {
-                                   stack.push({nx, ny});
-                                   visited[nx][ny] = true;
-                               }
-                            }
-                        }
-                        //非绝对判定，基于当前本方下，也可能存在倒扑
-                        if (ace == 2) {
-                            if (canbeZhengzi(newX, newY, !color, board)) {
-                                for (int i = 0; i < 4; i++) {
-                                   int nx = newX + dx[i];
-                                   int ny = newY + dy[i];
-                                   if (!isValid(nx, ny)) continue;
-                                   if (board[nx][ny].color == color && visited[nx][ny] == false) {
-                                       stack.push({nx, ny});
-                                       visited[nx][ny] = true;
-                                   }
-                                }
-                            }
-                        }
-                    } else if (board[newX][newY].color == 2) {
-                        if (Spacevisited[newX][newY] == true) {
-                            continue;
-                        }
-                        Spacevisited[newX][newY] = true;
-                        for (int i = 0; i < 4; i++) {
-                           int nx = newX + dx[i];
-                           int ny = newY + dy[i];
-                           if (!isValid(nx, ny)) continue;
-                           if (board[nx][ny].color == color && visited[nx][ny] == false) {
-                               stack.push({nx, ny});
-                               visited[nx][ny] = true;
-                           }
-                           std::shared_ptr<Filed> filed = floodFill7(board, newX, newY);
-                           for (auto p : filed->pieceFiled) {
-                               indexMap[p.first][p.second] = filed;
-                           }
-                        }
-                    }
-                }
-            }
-        }
-        return isBordered;
-    }
-
-
     //对这一点进行连片
     std::shared_ptr<Filed> floodFill7(std::vector<std::vector<Piece>> & boarder, int x, int y) {
         std::stack<std::pair<int, int>> stack;
@@ -3320,32 +3168,6 @@ public:
         }
         filed->pieceFiled = liberties;
         return filed;
-    }
-
-    // 统计已提子数目
-    int countCapturedStones(int color) {
-        int capturedStones = 0;
-        std::vector<std::vector<bool>> visited(HEIGHT, std::vector<bool>(WIDTH, false));
-        // 对棋盘上的每个位置进行遍历
-        for (int i = 0; i < HEIGHT; ++i) {
-            for (int j = 0; j < WIDTH; ++j) {
-                // 如果棋子不是0且未访问过，且它是敌方的棋子
-                if (board[i][j].color != 2 && board[i][j].color != color && !visited[i][j]) {
-                    int blackTerritory = 0, whiteTerritory = 0;
-                    // 检查该棋块是否被吃掉
-                    std::set<std::pair<int, int>> st;
-                    if (floodFill(i, j, visited, blackTerritory, whiteTerritory, st)) {
-                        // 如果敌方区域被完全围住且为空白地带，那么该区域就是死棋
-                        if (color == 1) { // 如果当前是黑棋
-                            capturedStones += whiteTerritory;
-                        } else { // 如果当前是白棋
-                            capturedStones += blackTerritory;
-                        }
-                    }
-                }
-            }
-        }
-        return capturedStones;
     }
 
     // 计算被提取的棋子数量
