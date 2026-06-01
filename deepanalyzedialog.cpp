@@ -12,42 +12,65 @@ DeepAnalyzeDialog::DeepAnalyzeDialog(QWidget *parent) :
 
 void DeepAnalyzeDialog::showAnalyzeResult(QList<MoveAnalysis> analysis)
 {
-    // 创建 QBarSet，分别表示 妙手、恶手、俗手
-    QBarSet *set1 = new QBarSet("妙手");
-    QBarSet *set2 = new QBarSet("恶手");
-    QBarSet *set3 = new QBarSet("俗手");
+    if (analysis.isEmpty()) {
+        return;
+    }
 
-    // 填充每种类型的手数（这里假设数据：妙手 20，恶手 15，俗手 10）
-    *set1 << 10;
-    *set2 << 15;
-    *set3 << 10;
+    // 统计黑棋和白棋的妙手、恶手、普通手
+    int brilliant[2] = {0, 0};
+    int bad[2] = {0, 0};
+    int normal[2] = {0, 0};
 
-    // 创建 QBarSeries，并将 QBarSet 添加到系列中
+    for (int i = 0; i < analysis.size() - 1; i++) {
+        int color = analysis[i].color;
+        double winRateDiff = analysis[i + 1].winRate - analysis[i].winRate;
+        // 统一到当前方视角
+        if (color != 0) {
+            winRateDiff = -winRateDiff;
+        }
+
+        if (analysis[i].aiRank == 0) {
+            brilliant[color]++;
+        } else if (winRateDiff > 0.1) {
+            brilliant[color]++;
+        } else if (winRateDiff < -0.2) {
+            bad[color]++;
+        } else {
+            normal[color]++;
+        }
+    }
+
+    // 创建柱状图
+    QBarSet *setBrilliant = new QBarSet("妙手");
+    QBarSet *setBad = new QBarSet("恶手");
+    QBarSet *setNormal = new QBarSet("普通");
+
+    *setBrilliant << brilliant[0] << brilliant[1];
+    *setBad << bad[0] << bad[1];
+    *setNormal << normal[0] << normal[1];
+
     QBarSeries *series = new QBarSeries();
-    series->append(set1);
-    series->append(set2);
-    series->append(set3);
+    series->append(setBrilliant);
+    series->append(setBad);
+    series->append(setNormal);
 
-    // 创建图表
     QChart *chart = new QChart();
     chart->addSeries(series);
-    chart->setTitle("棋局妙手、恶手、俗手统计");
+    chart->setTitle("棋局着法统计");
 
-    // 创建 X 轴（类别轴），分别为 妙手、恶手、俗手
     QCategoryAxis *axisX = new QCategoryAxis();
-    axisX->append("妙手", 0);
-    axisX->append("恶手", 1);
-    axisX->append("俗手", 2);
+    axisX->append("黑棋", 0);
+    axisX->append("白棋", 1);
     chart->addAxis(axisX, Qt::AlignBottom);
     series->attachAxis(axisX);
 
-    // 创建 Y 轴（值轴），表示每种手的数量
     QValueAxis *axisY = new QValueAxis();
-    axisY->setRange(0, 30);  // 设置 Y 轴范围
+    int maxVal = qMax(qMax(brilliant[0], brilliant[1]), qMax(qMax(bad[0], bad[1]), qMax(normal[0], normal[1])));
+    axisY->setRange(0, maxVal + 5);
+    axisY->setTitleText("手数");
     chart->addAxis(axisY, Qt::AlignLeft);
     series->attachAxis(axisY);
 
-    // 创建图表视图
     QChartView *chartView = new QChartView(chart);
     chartView->setRenderHint(QPainter::Antialiasing);
     ui->page->layout()->addWidget(chartView);
