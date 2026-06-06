@@ -42,68 +42,7 @@ Q_DECLARE_METATYPE(TreeData)
 class GoBoardWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit GoBoardWidget(QWidget *parent = nullptr) : QWidget(parent), hoverRow(-1), hoverCol(-1) {
-        setMouseTracking(true);
-        setFixedSize(640, 640); // 增加窗口大小，留出边距
-        // 加载黑白棋子的图片:/images/black.png
-        blackPiece = QPixmap(":/images/black.png"); // 使用资源文件
-        blackPiece = blackPiece.scaled(QSize(30,30), Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        whitePiece = QPixmap(":/images/white.png"); // 使用资源文件
-        whitePiece = whitePiece.scaled(QSize(30,30), Qt::KeepAspectRatio, Qt::SmoothTransformation);
-
-        mVirBlackPiece = blackPiece;
-        mVirWhitePiece = whitePiece;
-        setTransparent(mVirBlackPiece, 180);
-        setTransparent(mVirWhitePiece, 180);
-
-        // 如果你用的是文件路径，可以像这样加载图片
-        // blackPiece = QPixmap("/path/to/black.png");
-        // whitePiece = QPixmap("/path/to/white.png");
-
-        board.assign(BOARDWIDTH, std::vector<Piece>(BOARDWIDTH));
-        judgeCalcBoard.assign(BOARDWIDTH, std::vector<int>(BOARDWIDTH, 0));
-        hasJudgeCalc = false;
-        zeroBoard = board;
-        mVirtualBoard = board;
-        //此处最好不要发信号
-        currentPlayer = BLACK;
-        moveNumber = 1;
-        allNumber = 1;
-        blackEaten = 0;
-        whiteEaten = 0;
-        tiemu = 7.5;
-        historyNode = nullptr;
-        root = std::make_shared<SGFTreeNode>();
-        root->boardHistory = zeroBoard;
-        root->parent.reset();
-        root->move.color = -1;
-        DingShiBook = nullptr;
-        mStepN = 20;
-        mTryMode = false;
-        PracticeMode = false;
-        seqIndex = -1;
-        indexMap.assign(HEIGHT, std::vector<std::shared_ptr<Filed>>(WIDTH, nullptr));
-
-        for (int i = 0; i < BOARDWIDTH; ++i) {
-            for (int j = 0; j < BOARDWIDTH; ++j) {
-                ownership[i][j] = 2;
-            }
-        }
-
-        mVirtualOpen = false;
-        mVirtualIndex = -1;
-        mVirtualMax = -1;
-        mVirtualRow = -1;
-        mVirtualCol = -1;
-        mVirtualColor = -1;
-
-        mPutPieceType = BWChange;
-        mShouShuState = SHOWSHOUSHU;
-        mMode = PlayMode;
-        mForbidPut = false;
-        mJudgeInfo = new JudgeInfo;
-        mJudgeInfo->reset();
-    }
+    explicit GoBoardWidget(QWidget *parent = nullptr);
 
 
     class Filed {
@@ -133,43 +72,18 @@ public:
     };
 
     // 打印棋盘（调试用）
-    void printBoard() {
-        for (int i = 0; i < HEIGHT; ++i) {
-            for (int j = 0; j < WIDTH; ++j) {
-                std::cout << board[i][j].color << " ";
-            }
-            std::cout << "\n";
-        }
-    }
+    void printBoard();
 
     //设置图片透明度
-    void setTransparent(QPixmap& pixmap, int level) {
-        QPixmap temp(pixmap.size());
-        temp.fill(Qt::transparent);
-        QPainter p1(&temp);
-        p1.setCompositionMode(QPainter::CompositionMode_Source);
-        p1.drawPixmap(0, 0, pixmap);
-        p1.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-
-        //根据QColor中第四个参数设置透明度，此处position的取值范围是0～255
-        p1.fillRect(temp.rect(), QColor(0, 0, 0, level));
-        p1.end();
-        pixmap = temp;
-    }
+    void setTransparent(QPixmap& pixmap, int level);
 
     bool isTryMode() {
         return mTryMode;
     }
 
-    void setBAlways() {
-        mPutPieceType = BAlways;
-        swapCurrentPlayer();
-    }
+    void setBAlways();
 
-    void setWAlways() {
-        mPutPieceType = WAlways;
-        swapCurrentPlayer();
-    }
+    void setWAlways();
 
     void setBWChange() {
         mPutPieceType = BWChange;
@@ -184,12 +98,7 @@ protected:
 
     void paintAIAnalyze(QPainter& painter, int gridSize);
 
-    bool containCricle(int centerX, int centerY, int radus, int hoverX, int hoverY) {
-        if (pow(centerX - hoverX, 2) + pow(centerY - hoverY, 2) <= pow(radus, 2)) {
-            return true;
-        }
-        return false;
-    }
+    bool containCricle(int centerX, int centerY, int radus, int hoverX, int hoverY);
 
     void updateVirtualMoveLabel(QPainter& painter, int gridSize, std::vector<std::vector<Piece>>& virtualBoard);
     void updateMoveLabel(QPainter& painter, int gridSize);
@@ -205,74 +114,19 @@ public:
         return piece.row >= 0 && piece.row < BOARDWIDTH && piece.col >= 0 && piece.col < BOARDWIDTH;
     }
 protected:
-    bool inCorner(int x, int y) {
-        if ((x == 0 || x == 18) && (y == 0 || y == 18)) {
-            return true;
-        }
-        return false;
-    }
+    bool inCorner(int x, int y);
 
-    bool inEdge(int x, int y) {
-        if (x == 0 || y == 0 || x == 18 || y == 18) {
-            return true;
-        }
-        return false;
-    }
+    bool inEdge(int x, int y);
 
-    bool inCenter(int x, int y) {
-        if (x > 0 && x < 18 && y > 0 && y < 18) {
-            return true;
-        }
-        return false;
-    }
+    bool inCenter(int x, int y);
 
     bool judgeOneSpaceIsEye(std::vector<std::vector<Piece>> &boarder, int x, int y, int color);
 
-    bool judgeTwoSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
-        //已知这个空在角上
-        //2空在角上，且周围基准3位都是同色，至少是后手眼，算作眼
-        std::vector<Piece> neighbor;
-        getAllNeighbor(boarder, filed, neighbor);
-        size_t i = 0;
-        for (i = 0; i < neighbor.size(); i++) {
-            if (neighbor[i].color != color) {
-                break;
-            }
-        }
-        if (i >= neighbor.size()) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
+    bool judgeTwoSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
     bool judgeTwoSpaceInEdgeIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
-    bool judgeTwoSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
-        //二空再中腹
-        std::vector<Piece> ans;
-        //如果是在中腹，基准的6个必须是黑色，斜边如果有>=3个就是假的，如果是2个就是眼
-        getAllNeighbor(boarder, filed, ans);
-        for (auto r : ans) {
-            if (r.color != color) {
-                return false;
-            }
-        }
-
-        std::vector<Piece> obAns;
-        getObliqueNeighbor(boarder, filed, ans, obAns);
-        int cnt = 0;
-        for (auto x : obAns) {
-            if (x.color == !color) {
-                cnt++;
-            }
-        }
-        if (cnt >= 3) {
-            return false;
-        }
-        return true;
-    }
+    bool judgeTwoSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
     bool judgeThreeSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
@@ -280,39 +134,13 @@ protected:
 
     bool judgeThreeSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
-    bool judgeFourSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
-        std::vector<Piece> neighbor;
-        getAllNeighbor(boarder, filed, neighbor);
-        size_t i = 0;
-        for (i = 0; i < neighbor.size(); i++) {
-            if (neighbor[i].color != color) {
-                break;
-            }
-        }
-        if (i >= neighbor.size()) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
+    bool judgeFourSpaceInCornerIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
     bool judgeFourSpaceInEdgeIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
     bool judgeFourSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
-    bool judgeFiveOrMoreSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color) {
-        std::vector<Piece> ans;
-        //如果是在中腹，基准的6个必须是黑色，斜边如果有>=3个就是假的，如果是2个就是眼
-        getAllNeighbor(boarder, filed, ans);
-        for (auto r : ans) {
-            if (r.color != color) {
-                return false;
-            }
-        }
-        //且周围都是同色
-        return true;
-    }
+    bool judgeFiveOrMoreSpaceInCenterIsEye(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, int color);
 
     bool isEye(int x, int y, int color) {
         return isEye(board, x, y, color);
@@ -322,42 +150,9 @@ protected:
     //没有考虑空中可能有异色子的情况，没有考虑气和打吃、倒扑可能存在的情况，正确方式还是在一个小区域里进行暴力博弈。
     bool isEye(std::vector<std::vector<Piece>> & boarder, int x, int y, int color);
 
-    int isEyes(std::set<std::pair<int, int>> &liberties) {
-        //以前的做法
-        int bEye = 0;
-        int wEye = 0;
-        for (auto p : liberties) {
-            if (judgeOneSpaceIsEye(board, p.first, p.second, 0)) {
-                bEye++;
-            }
-            if (judgeOneSpaceIsEye(board, p.first, p.second, 1)) {
-                wEye++;
-            }
-            qDebug() << "isEyes " << p.first << p.second;
-        }
-        if (bEye != 0 && wEye != 0) {
-            qDebug() << "bCnt " << bEye << " wCnt " << wEye;
-            return 0;//都不是
-        }
-        else if (bEye > 0) {
-            return liberties.size();
-        }
-        else if (wEye > 0) {
-            return 0 - (int)liberties.size();
-        }
-        return 0;
-    }
+    int isEyes(std::set<std::pair<int, int>> &liberties);
 
-    int isEyes(std::vector<std::vector<Piece>> & boarder, std::shared_ptr<Filed> spaceFiled) {
-        auto &liberties = spaceFiled->pieceFiled;
-        if (isEye(boarder, liberties.begin()->first, liberties.begin()->second, 0)) {
-            return liberties.size();
-        }
-        if (isEye(boarder, liberties.begin()->first, liberties.begin()->second, 1)) {
-            return 0 - (int)liberties.size();
-        }
-        return 0;
-    }
+    int isEyes(std::vector<std::vector<Piece>> & boarder, std::shared_ptr<Filed> spaceFiled);
 
     //当不是眼时，判断是否能一手棋做成眼
     bool canBeEye();
@@ -369,61 +164,9 @@ protected:
 
     //判断某块棋能否活棋，1.具备两眼。 2.具备一眼，并能一手再做一眼 (3.可以通过对杀将对手杀死.)
     //不能活棋 1.无眼 2.具备一眼，但不能一手棋再做一眼
-    bool isAlive(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed) {
-        //游戏终局除了双活的情况。一个空要么是黑的眼，要么是白的眼，如果无法判定，说明这个空没下完，无法点目。
-        int count = 0;
-        int size = 0;
-        int maxSize = 0;
-        for (auto &p : filed->aceFiled) {
-            size = isEyes(boarder, p);
-            if (filed->color == 1) {
-                size = -size;
-            }
-            if (size > 0) {
-                count++;
-                p->belong = filed->color;
-            }
-            maxSize = std::max(maxSize, size);
-        }
-        filed->eyeSize = maxSize;
-        filed->eyeCnt = count;
-        if (maxSize >= 5) {
-            return true;
-        }
-        if (count >= 2) {
-            return true;
-        }
-        return false;
-    }
+    bool isAlive(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed);
 
-    bool judgeJieZheng(std::vector<std::vector<Piece>>& boarder) {
-        qDebug() << "jiezheng start";
-        if (mTryMode) {
-            return true;
-        }
-        //TODO: 三劫循环应看6手之前 四届循环看8手之前。
-        //SGFTreeNode* node = historyNode;
-        auto p = historyNode->parent.lock();
-        if (p == nullptr) {
-            return true;
-        }
-        std::vector<std::vector<Piece>>& boardp = p->boardHistory;
-        bool equal = true;
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                if (boardp[i][j].color != boarder[i][j].color) {
-                    equal = false;
-                    break;
-                }
-            }
-        }
-
-        //前前手相等，不能下
-        if (equal == true) {
-            return false;
-        }
-        return true;
-    }
+    bool judgeJieZheng(std::vector<std::vector<Piece>>& boarder);
 
     //大眼
     //1空 可能有眼 可能没眼
@@ -436,115 +179,31 @@ protected:
     int getAceOfPoint(std::vector<std::vector<Piece>>& boarder , int row, int col, int color);
 
     //判断这个点四周有几个空
-    int getAceOfOnePoint(std::vector<std::vector<Piece>>& boarder , int row, int col) {
-        int cnt = 0;
-        for (int i = 0; i < 4; i++) {
-            int nx = row + dx[i];
-            int ny = col + dy[i];
-            if (boarder[nx][ny].color == 2) {
-                cnt++;
-            }
-        }
-        return cnt;
-    }
+    int getAceOfOnePoint(std::vector<std::vector<Piece>>& boarder , int row, int col);
 
-    bool hasAceOfPeace(int row, int col, int color) {
-        //可优化
-        return getAceOfPoint(board, row, col, color) > 0;
-    }
+    bool hasAceOfPeace(int row, int col, int color);
 
     //将要放入的棋子的颜色
     //可以假设将此子作为另一个颜色的子，如果加上这个子后，这部分是没气，那么是提子
 
     //判断一个子周围4个是否有异色
-    bool hasDiff(std::vector<std::vector<Piece>> &boarder, int row, int col, int color) {
-        bool flag = false;
-        for (int i = 0; i < 4; i++) {
-            if (row + dx[i] >= 0 && row + dx[i] < 19 && col + dy[i] >= 0 && col + dy[i] < 19
-                    && boarder[row + dx[i]][col + dy[i]].color != color) {
-                flag = true;
-                break;
-            }
-        }
-        return flag;
-    }
+    bool hasDiff(std::vector<std::vector<Piece>> &boarder, int row, int col, int color);
 
 
-    int eatChess(std::vector<std::vector<Piece>> &boarder, int row, int col, int color) {
-        auto &newBoard = boarder;
-        qDebug() << showPiece(row, col, color);
-        newBoard[row][col].color = color;
-        //int ace = getAceOfPoint(newBoard, row, col, color);
-        int eatenNum = 0;
-        int safeBook[19][19];
-        for (int i = 0; i < 4; i++) {
-            if (row + dx[i] >= 0 && row + dx[i] < 19 && col + dy[i] >= 0 && col + dy[i] < 19
-                    && newBoard[row + dx[i]][col + dy[i]].color == !color) {
-                int num = getAceOfPoint(newBoard, row + dx[i], col + dy[i], newBoard[row + dx[i]][col + dy[i]].color);
-                if (num == 0) {
-                    //删掉这一片
-                    eatenNum += erasePiece(newBoard, row + dx[i], col + dy[i], safeBook);
-                }
-            }
-        }
-
-        board = newBoard;
-        return eatenNum;
-    }
+    int eatChess(std::vector<std::vector<Piece>> &boarder, int row, int col, int color);
 
     //删除此子连片的子，已确保这片棋是0气的
     int erasePiece(std::vector<std::vector<Piece>>& boarder, int row, int col, int (&safeBook)[19][19]);
 
     bool checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder);
 
-    bool putPiece(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut, std::vector<std::vector<Piece>>& boarder) {
-        int row = node->move.row;
-        int col = node->move.col;
-        int color = node->move.color;
-        if (checkAllowPut(row, col, color, boarder)) {
-            putPiece(row, col, color, boarder);
-            showPoint(row, col, color);
-            setMoveNum(node, OtherBranchPut);
-            swapCurrentPlayer();
-            //pieceSeq.push_back(board[row][col]);
-            return true;
-        }
-        else {
-            qDebug() << "not allow put ";
-            return false;
-        }
-        return true;
-    }
+    bool putPiece(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut, std::vector<std::vector<Piece>>& boarder);
 
-    void putPiece(int row, int col, int color, std::vector<std::vector<Piece>>& boarder) {
-        boarder[row][col].color = color;
-        boarder[row][col].row = row;
-        boarder[row][col].col = col;
-        //board[row][col].moveNumber = moveNumber++;  // 记录下棋的手数
-        //pieceSeq.push_back(board[row][col]);
-        //printBoard2(boarder);
-    }
+    void putPiece(int row, int col, int color, std::vector<std::vector<Piece>>& boarder);
 
-    bool putPieceTry(int row, int col, int color) {
-        if (checkAllowPut(row, col, color, board)) {
-            putPiece(row, col, color, board);
-            showPoint(row, col, color);
-            return true;
-        }
-        else {
-            qDebug() << "not allow put ";
-            return false;
-        }
-        return true;
-    }
+    bool putPieceTry(int row, int col, int color);
 
-    void delPiece(int row, int col) {
-        board[row][col].color = 2;
-        board[row][col].row = row;
-        board[row][col].col = col;
-        //board[row][col].moveNumber = moveNumber++;  // 记录下棋的手数
-        //pieceSeq.push_back(board[row][col]);
-    }
+    void delPiece(int row, int col);
     //改造putPiece，在落子时可以在TreeWidget上添加
     //添加的N种情况：
     // 1. 当前节点没有其他分支，直接在当前节点的move添加，并更新history
@@ -552,61 +211,13 @@ protected:
     //所以需要重构SGFTree，不能已vector作为数据，而应以一个Piece作为节点。
     //先重构完再考虑
 
-    void setMoveNum(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut) {
-        auto p = node->parent.lock();
-        if (p == nullptr || OtherBranchPut) {
-            node->moveNum = 1;
-        }
-        else {
-            node->moveNum = p->moveNum + 1;
-        }
-        if (!OtherBranchPut) {
-            //不计入总分支长度与undo redo逻辑
-            if (allNumber < node->moveNum) {
-                allNumber = node->moveNum;
-            }
-            //TOSEE:这里需要改吗？上一个节点 historyNode目前对应所有结点，也可以只对应主线结点。
-        }
-        node->move.moveNumber = node->moveNum;
-        board[node->move.row][node->move.col].moveNumber = node->moveNum;  // 记录下棋的手数
-        node->boardHistory = board;
-
-        historyNode = node;
-    }
+    void setMoveNum(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut);
 
     //这个具体的排列逻辑还是要理一下
-    QTreeWidgetItem* makeTreeItem(std::shared_ptr<SGFTreeNode> node) {
-        if (node == nullptr || node == root) {
-            return nullptr;
-        }
-        QTreeWidgetItem* item = new QTreeWidgetItem;
-        auto piece = node->move;
-        QString str = colToChar(piece.col) + QString::number(19 - piece.row) + " " + (piece.color == 0 ? "B" : "W");
-        QString str2 = QString::number(node->moveNum) + "  ";
-        //QString::number(node->move.moveNumber) + " is " + (isBranch ? "yes" : "no")
-        item->setText(0, str);
-        item->setText(1, str2);
-        treeItemMap[node] = item;
-        TreeData data;
-        data.node = node;
-        data.index = node->moveNum;
-        QVariant variant = QVariant::fromValue(data);
-        item->setData(0, 1, variant);
-        return item;
-    }
+    QTreeWidgetItem* makeTreeItem(std::shared_ptr<SGFTreeNode> node);
 
 
-    bool isNodeDizi(std::shared_ptr<SGFTreeNode> node) {
-        if (node == nullptr || node == root) {
-            return true;
-        }
-        auto pa = node->parent.lock();
-        if (pa == nullptr) {
-            qDebug() << "Dizi Error";
-            return true;
-        }
-        return pa->branches.size() == 1;
-    }
+    bool isNodeDizi(std::shared_ptr<SGFTreeNode> node);
 
     /*
      *原则是不要产生误解，当一个节点除了嫡子之外，还有其他分支时，其他分支都作为(可展开状态）。
@@ -623,19 +234,7 @@ protected:
     //仅tree显示修改，不改变SGFTreeNode内部结构
     void showTreeItem(std::shared_ptr<SGFTreeNode> node);
 
-    void addFrontChild(QTreeWidgetItem* parent, QTreeWidgetItem* son) {
-        QList<QTreeWidgetItem*> wlist;
-        for (int i = 0; i < parent->childCount(); i++) {
-            wlist.push_back(parent->child(i));
-        }
-        for (int i = 0; i < wlist.size(); i++) {
-            parent->removeChild(wlist[i]);
-        }
-        parent->addChild(son);
-        for (int i = 0; i < wlist.size(); i++) {
-            parent->addChild(wlist[i]);
-        }
-    }
+    void addFrontChild(QTreeWidgetItem* parent, QTreeWidgetItem* son);
     //单纯压缩一个节点，之前node和之后的节点为顺序分支关系，现在要以node节点为一个节点，压缩这个分支
     void compress(std::shared_ptr<SGFTreeNode> node);
     void treeCompress(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* item);
@@ -644,270 +243,47 @@ protected:
 
     bool putPiece(Piece piece);
 
-    bool onLeftClick(QMouseEvent *event) {
-        if (mTryMode == true) {
-            onLeftClickTry(event);
-            return false;
-        }
-        if (mForbidPut == true) {
-            qDebug() << "wait Opponent";
-            return false;
-        }
-        int margin = 30;
-        int gridSize = (width() - 2 * margin) / 19;
-        Piece piece;
-        piece.row = std::round((float)(event->y() - margin) / (float)gridSize);
-        piece.col = std::round((float)(event->x() - margin) / (float)gridSize);
-        piece.color = currentPlayer == BLACK ? BLACK : WHITE;
-        if (mMode == ChooseMode) {
-            if (isValid(piece.row, piece.col) && isOccupied(board, piece.row, piece.col)) {
-                piece = board[piece.row][piece.col];
-                emit ChoosePieceNow(piece);
-            }
-            return false;
-        }
-        bool ret = putPiece(piece);
-        // 触发重绘
-        if (ret) {
-            emit putOnePiece(piece);
-        }
-        repaint();
-        return ret;
-    }
+    bool onLeftClick(QMouseEvent *event);
 
-    void onRightClick(QMouseEvent *event) {
-        int margin = 30;
-        int gridSize = (width() - 2 * margin) / 19;
-        int row = std::round((float)(event->y() - margin) / (float)gridSize);
-        int col = std::round((float)(event->x() - margin) / (float)gridSize);
-        if (!isValid(row, col)) {
-            return;
-        }
-        // 输出点击的棋盘坐标
-        // 检查该位置是否已经有棋子
-        if (isOccupied(row, col)) {
-            qDebug() << showPiece(row, col, board[row][col].color) << " Ace: " << getAceOfPoint(board, row, col, board[row][col].color);
-        }
-        else {
-            qDebug() << "block  row " << row << " col "<<  col;
-            qDebug() << showPiece(row, col, board[row][col].color) << getAceOfPoint(board, row, col, board[row][col].color);
-        }
-    }
+    void onRightClick(QMouseEvent *event);
 
-    void mousePressEvent(QMouseEvent *event) override {
-        if (event->button() == Qt::RightButton) {
-            onRightClick(event);
-        } else if (event->button() == Qt::LeftButton) {
-            if (mMode == AIMode) {
-                bool ret = onLeftClick(event);
-                if (ret) {
-                    if (historyNode == nullptr) {
-                        return;
-                    }
-                    qDebug() << "human play : " << showPiece(historyNode->move);
-                    waitAIPutPiece();
-                }
-                //swapCurrentPlayer();
-            }
-            onLeftClick(event);
-        }
-    }
+    void mousePressEvent(QMouseEvent *event);
 
-    void waitAIPutPiece() {
-        waitAIFlag = true;
-        emit getAIPiece(historyNode->move, getCurrentPlayer());
-    }
+    void waitAIPutPiece();
 
 
-    void mouseMoveEvent(QMouseEvent *event) override {
-        int margin = 30;
-        int gridSize = (width() - 2 * margin) / 19;
-
-        int row = std::round((float)(event->y() - margin) / (float)gridSize);
-        int col = std::round((float)(event->x() - margin) / (float)gridSize);
-        // 如果鼠标位置发生变化，更新坐标并触发重绘
-        if (row != hoverRow || col != hoverCol) {
-            hoverRow = row;
-            hoverCol = col;
-
-            // 触发窗口重绘
-            update();
-        }
-    }
+    void mouseMoveEvent(QMouseEvent *event);
 
 public:
-    void putAIPiece(Piece* piece) {
-        if (piece) {
-            putPiece(*piece);
-            delete piece;
-            repaint();
-        }
-    }
+    void putAIPiece(Piece* piece);
 
-    void jumptoPiece(std::shared_ptr<SGFTreeNode> node) {
-        if (historyNode != nullptr) {
-            qDebug() << "before jump " << historyNode->moveNum;
-        }
-        if (node == nullptr) {
-            qDebug() << "can not jump to ";
-            return;
-        }
-        if (historyNode == node) {
-            return;
-        }
-        historyNode = node;
-        board = historyNode->boardHistory;
-        swapCurrentPlayer();
-        qDebug() << "jump " << historyNode->moveNum << " board " << board.size();
-        QTreeWidgetItem* item = treeItemMap[historyNode];
-        pieceTree->setCurrentItem(item);
-        repaint();
-    }
+    void jumptoPiece(std::shared_ptr<SGFTreeNode> node);
 
-    std::shared_ptr<SGFTreeNode> jumptoPiece(int index) {
-        if (index == 0) {
-            jumptoPiece(root);
-            return root;
-        }
-        if (index <= 0 || index > allNumber) {
-            qDebug() << "error index " << index;
-        }
-        if (root == nullptr || root->branches.size() == 0) {
-            return nullptr;
-        }
-        auto node = root->branches[0];
-        while (index != 1) {
-            if (node->branches.size() > 0) {
-                node = node->branches[0];
-            }
-            else {
-                qDebug() << "can not jump to " << index;
-            }
-            index--;
-        }
-        jumptoPiece(node);
-        return node;
-    }
+    std::shared_ptr<SGFTreeNode> jumptoPiece(int index);
 
-    void passOnePiece() {
-        qDebug() << (currentPlayer == BLACK ? "BLACK " : "WHITE ") << "pass One Piece";
-        swapCurrentPlayer();
-        repaint();
-    }
+    void passOnePiece();
 
 
-    void undo() {
-        if (mTryMode == true) {
-            undoTry();
-            return;
-        }
-        if (historyNode == nullptr) {
-            return;
-        }
-        qDebug() << "before undo " << historyNode->moveNum;
-        auto p = historyNode->parent.lock();
-        if (p == nullptr) {
-            historyNode = nullptr;
-            board = zeroBoard;
-            setCurrentPlayer(BLACK);
-            qDebug() << "can not undo";
-            repaint();
-            return;
-        }
-        historyNode = p;
-        board = historyNode->boardHistory;
-        swapCurrentPlayer();
-        qDebug() << "undo " << historyNode->moveNum;
-        QTreeWidgetItem* item = treeItemMap[historyNode];
-        pieceTree->setCurrentItem(item);
-        repaint();
-    }
+    void undo();
 
     // 重做撤销的操作
     //未考虑分支变化，只考虑主变化
     void redo();
 
 
-    void undoTry() {
-        if (undoTryStack.empty()) {
-            return;
-        }
-        auto b = undoTryStack.top();
-        undoTryStack.pop();
-        redoTryStack.push(b);
-        if (undoTryStack.empty()) {
-            if (historyNode != nullptr) {
-                board = historyNode->boardHistory;
-            }
-            else {
-                board = zeroBoard;
-            }
-        }
-        else {
-            board = undoTryStack.top();
-        }
-        seqIndex--;
-        repaint();
-    }
+    void undoTry();
 
-    void redoTry() {
-        if (redoTryStack.empty()) {
-            return;
-        }
-        auto b = redoTryStack.top();
-        redoTryStack.pop();
-        undoTryStack.push(b);
-        if (undoTryStack.empty()) {
-            if (historyNode != nullptr) {
-                board = historyNode->boardHistory;
-            }
-            else {
-                board = zeroBoard;
-            }
-        }
-        else {
-            board = undoTryStack.top();
-        }
-        seqIndex++;
-        repaint();
-    }
+    void redoTry();
 
-    void selectPreviousItem() {
-            QTreeWidgetItem *currentItem = pieceTree->currentItem();
-            if (currentItem) {
-                QTreeWidgetItem *prevItem = pieceTree->itemAbove(currentItem);
-                if (prevItem) {
-                    pieceTree->setCurrentItem(prevItem);
-                }
-            }
-        }
+    void selectPreviousItem();
 
-        void selectNextItem() {
-            QTreeWidgetItem *currentItem = pieceTree->currentItem();
-            if (currentItem) {
-                QTreeWidgetItem *nextItem = pieceTree->itemBelow(currentItem);
-                if (nextItem) {
-                    pieceTree->setCurrentItem(nextItem);
-                }
-            }
-        }
+    void selectNextItem();
 
 public:
         // 捕获按键事件
         void onKeyPressEvent(QKeyEvent *event);
 
-        void wheelEvent(QWheelEvent *event) override {
-           // 获取滚轮的偏移量
-           int delta = event->angleDelta().y();  // 获取滚动的距离，正值表示上滚，负值表示下滚
-
-           if (delta > 0) {
-               // 向上滚动，执行撤销操作
-               undo();
-           } else if (delta < 0) {
-               // 向下滚动，执行重做操作
-               redo();
-           }
-        }
+    void wheelEvent(QWheelEvent *event);
 
         void keyPressEvent(QKeyEvent *event) override {
           this->onKeyPressEvent(event);  // 转发按键事件到棋盘
@@ -918,11 +294,7 @@ public:
 public:
     //计算胜负
     // 计算并输出胜负和数目
-    void calculateScore() {
-        getGameResult();
-        repaint();
-        return;
-    }
+    void calculateScore();
 
     void clearCalcResult();
 
@@ -930,20 +302,7 @@ public:
     void calcGame(std::vector<std::vector<Piece>> & boarder, bool firstTime);
 
     //这片区域如果周围都是由这块活棋包围的，
-    bool surround(std::vector<std::vector<Piece>> &boarder, int color, std::shared_ptr<Filed> ace) {
-        for (auto p : ace->pieceFiled) {
-            for (int i = 0; i < 4; i++) {
-                int nx = p.first + dx[i];
-                int ny = p.second + dy[i];
-                if (isValid(nx, ny)) {
-                    if (boarder[nx][ny].color == !color && boarder[nx][ny].color != 2) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
-    }
+    bool surround(std::vector<std::vector<Piece>> &boarder, int color, std::shared_ptr<Filed> ace);
 
     void getGameResult();
 
@@ -955,120 +314,19 @@ public:
     //但是死子也是一个片，死子调用这个函数会把所有的空也获取到的，这时候还是要判断是否是死子，或者就用之前的比子法。
     void getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap);
 
-    bool getBelongFiled(const std::set<std::pair<int, int>> &filedLiberties, std::vector<Filed> filedList, int& index) {
-        //如果这些气和某些区域相邻，那么判断这个气是否某个区域的眼。
-        Q_UNUSED(filedLiberties)
-        Q_UNUSED(filedList)
-        Q_UNUSED(index)
-        return true;
-    }
+    bool getBelongFiled(const std::set<std::pair<int, int>> &filedLiberties, std::vector<Filed> filedList, int& index);
 
-    bool floodFill(int row, int col, std::vector<std::vector<bool>> &visited) {
-        filedLiberties.clear();
-        if (!isValid(row, col)) {
-            return false;
-        }
-        int territory[3] = {0};
-        std::set<std::pair<int, int>> liberties;
-        if (board[row][col].color == 2) {
-            floodFill5(row, col, visited, territory, filedLiberties);
-            //调试顺便判断一下是属于哪个颜色的眼，还是不是眼
-            int ret = isEyes(filedLiberties);
-            if (ret == 0) {
-                qDebug() << "not Eye";
-            }
-            else {
-                qDebug() << showPiece(row, col, 2) << (ret > 0 ? " is BEye" : "is WEye");
-            }
-        }
-        else {
-            floodFill4(row, col, visited, territory, filedLiberties);
-        }
-        qDebug() << "blackTerritory " << territory[0] << " whiteTerritory " << territory[1] << "spaceTerritory" << territory[2];
-        repaint();
-    }
+    bool floodFill(int row, int col, std::vector<std::vector<bool>> &visited);
 
     //空白旁既有黑又有白不算目数，或者不能进行数子
     // Flood fill 计算区域的围棋
-    bool floodFill(int x, int y, std::vector<std::vector<bool>>& visited, int& blackTerritory, int& whiteTerritory, std::set<std::pair<int, int>>& liberties) {
-        std::stack<std::pair<int, int>> stack;
-        stack.push({x, y});
-        visited[x][y] = true;
-        bool isBordered = true;  // 检查该区域是否被边界围住
-        while (!stack.empty()) {
-            std::pair<int, int> pos = stack.top();
-            stack.pop();
-            liberties.insert({pos.first, pos.second});
-            for (int i = 0; i < 4; i++) {
-                int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                if (isValid(newX, newY)) {
-                    if (board[newX][newY].color == 2 && visited[newX][newY] == false) {
-                        stack.push({newX, newY});
-                        visited[newX][newY] = true;
-                    } else if (board[newX][newY].color == 0) {
-                        blackTerritory++;
-                    } else if (board[newX][newY].color == 1) {
-                        whiteTerritory++;
-                    }
-                }
-            }
-        }
-        return isBordered;
-    }
+    bool floodFill(int x, int y, std::vector<std::vector<bool>>& visited, int& blackTerritory, int& whiteTerritory, std::set<std::pair<int, int>>& liberties);
 
-    void getAllNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans) {
-        for (auto space : filed->pieceFiled) {
-            for (int i = 0; i < 4; i++) {
-                int nx = space.first + dx[i];
-                int ny = space.second + dy[i];
-                if (isValid(nx, ny)) {
-                    if (boarder[nx][ny].color != 2) {
-                        //set
-                        if (std::find(ans.begin(), ans.end(), boarder[nx][ny]) == ans.end()) {
-                            ans.push_back(boarder[nx][ny]);
-                        }
-                    }
-                }
-            }
-        }
-    }
+    void getAllNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans);
 
     //只返回同色或者异色，空白不返回
-    void getObliqueNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans, std::vector<Piece>& obAns) {
-        for (auto space : filed->pieceFiled) {
-            for (int i = 0; i < 4; i++) {
-                int nx = space.first + ox[i];
-                int ny = space.second + oy[i];
-                if (isValid(nx, ny)) {
-                    if (boarder[nx][ny].color != 2) {
-                        //set
-                        if (std::find(ans.begin(), ans.end(), boarder[nx][ny]) == ans.end()
-                                && std::find(obAns.begin(), obAns.end(), boarder[nx][ny]) == obAns.end()) {
-                            obAns.push_back(boarder[nx][ny]);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    bool ishukou(int row, int col, int color) {
-        if (board[row][col].color != 2) {
-            return false;
-        }
-        int hukou = 0;
-        for (int i = 0; i < 4; i++) {
-            int nx = row + dx[i];
-            int ny = col + dy[i];
-            if (!isValid(nx, ny)) continue;
-            if (board[nx][ny].color == color) {
-                hukou++;
-            }
-        }
-        if (hukou >= 3) {
-            return true;
-        }
-        return false;
-    }
+    void getObliqueNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans, std::vector<Piece>& obAns);
+    bool ishukou(int row, int col, int color);
     //判断某点子是否能被征吃死
     //TODO:待实现征子
     //这还是很难的，应该考虑将白棋作为1片，征子开始，白棋始终作为片存在，黑棋基本作为单子存在，当然有偶然连接。
@@ -1077,18 +335,7 @@ public:
     //但提掉黑子，不一定能消除征子，却可能导致征子方向改变，或者滚打包收。
     //如果白气能在某种情况下落子后，能有3气，那么一定不会被征死。
     //如果有两个黑块被吃，那么一定不能征死。
-    bool canbeZhengzi(std::vector<std::vector<Piece>> & boarder, int row, int col) {
-        int color = boarder[row][col].color;
-        int ace = getAceOfPoint(boarder, row, col, color);
-        if (ace <= 1) {
-            return true;
-        }
-        if (ace > 2) {
-            return false;
-        }
-        std::vector<std::vector<Piece>> bod = boarder;
-        return canbeZhengzi(row, col, color, bod);
-    }
+    bool canbeZhengzi(std::vector<std::vector<Piece>> & boarder, int row, int col);
 
     bool canbeZhengzi(int row, int col, int color, std::vector<std::vector<Piece>> & boarder);
 
@@ -1117,52 +364,14 @@ public:
     //形式判断
     std::pair<int, int> calculateScore2(int index);
 
-    void showEndResult() {
-        auto result = mJudgeInfo->judgeWhiteWin;
-        if (result > 0.0) {
-            qDebug() << "White Win : " << result << " TERRITORY";
-        }
-        else {
-            qDebug() << "Black Win : " << -result << " TERRITORY";
-        }
-    }
+    void showEndResult();
 
-    void showAnalyzeResult(const AnalyzeInfo& info) {
-        qDebug() << "showAnalyzeResult";
-        mCurrentAnalyze = info;
-        repaint();
-    }
+    void showAnalyzeResult(const AnalyzeInfo& info);
 
-    void stopAnalyze() {
-        mCurrentAnalyze.infoMoveList.clear();
-        repaint();
-    }
-    void showJudgeCalc() {
-        auto result = mJudgeInfo->whiteOwnership;
-        hasJudgeCalc = true;
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                if (result[i][j] > 0.9) {
-                    judgeCalcBoard[i][j] = 1;
-                    mJudgeInfo->whiteground++;
-                }
-                else if (result[i][j] < -0.9) {
-                    judgeCalcBoard[i][j] = 0;
-                    mJudgeInfo->blackground++;
-                }
-                else {
-                    judgeCalcBoard[i][j] = 2;
-                }
-            }
-        }
-        repaint();
-    }
+    void stopAnalyze();
+    void showJudgeCalc();
 
-    void clearJudgeCalc() {
-        judgeCalcBoard.assign(BOARDWIDTH, std::vector<int>(BOARDWIDTH, 0));
-        hasJudgeCalc = false;
-        mJudgeInfo->reset();
-    }
+    void clearJudgeCalc();
 public:
     //读取棋谱
 
@@ -1175,67 +384,20 @@ public:
         return 'a' + index;  // 0 -> 'a', 1 -> 'b', ..., 18 -> 's'
     }
 
-    QString colToChar(int col) {
-        QString numx;
-        if (col >= 8) {
-            numx = QString('A' + col + 1);
-        }
-        else {
-            numx = QString('A' + col);
-        }
-        return numx;
-    }
+    QString colToChar(int col);
     //顶层
     bool showSGF(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* parent, int compress, bool isBranch);
 
 
-    void clearRoot() {
-        historyNode = nullptr;
-        treeItemMap.clear();
-        board = zeroBoard;
-        clearBranch(root);
-        root = nullptr;
-        root = std::make_shared<SGFTreeNode>();
-        root->boardHistory = zeroBoard;
-        root->parent.reset();
-        root->move.color = -1;
-    }
+    void clearRoot();
 
-    void clearBranch(std::shared_ptr<SGFTreeNode>& node) {
-        for (auto p : node->branches) {
-            clearBranch(p);
-        }
-        node->parent.reset();
-        node->branches.clear();
-    }
+    void clearBranch(std::shared_ptr<SGFTreeNode>& node);
     // 读取 .sgf 文件并解析棋谱
-    bool readSGF(const std::string &filename) {
-        if (root != nullptr) {
-            //清除原棋盘和SFG
-            clear();
-        }
-        root = sgfParser.parse(filename, setupInfo);
-        root->move.color = -1;
-        showSGF(root, nullptr, 0, 0);
-        repaint();
-        parsesetupInfo(setupInfo, mSetting);
-        return true;
-    }
+    bool readSGF(const std::string &filename);
 
-    void parsesetupInfo(std::map<std::string, std::string> &setupInfo, GameSettings& mSetting) {
-        if (setupInfo.count("Komi")) {
-            double komi = std::stof(setupInfo["Komi"]);
-            if (komi >= 0 && komi <= 100) {
-                mSetting.komi = komi;
-            }
-            qDebug() << "Read KM " << mSetting.komi;
-        }
-    }
+    void parsesetupInfo(std::map<std::string, std::string> &setupInfo, GameSettings& mSetting);
 
-    bool saveSGF(const std::string &filename) {
-        sgfParser.saveSGF(filename, root, setupInfo);
-        return true;
-    }
+    bool saveSGF(const std::string &filename);
 
     bool deleteSGFNode(std::shared_ptr<SGFTreeNode> node);
 
@@ -1244,75 +406,17 @@ public:
     //slot deleteItem
     //删除节点有些问题，当删除的是主分支时：感觉是应该把所有分支都删掉，因为主分支如果不删，删1个子对后续棋局造成了极大的影响。比如提子，比如黑白，比如劫争
     //还是都删好
-    bool deleteSGFTreeItem(QTreeWidgetItem* item) {
-        if (item == nullptr) {
-            return false;
-        }
-        TreeData data = item->data(0, 1).value<TreeData>();
-        auto node = data.node.lock();
-        deleteSGFNode(node);
-        repaint();
-        return true;
-    }
+    bool deleteSGFTreeItem(QTreeWidgetItem* item);
 
     //只操作treeWidget
-    bool deleteSGFTreeItemGUI(QTreeWidgetItem* item, std::shared_ptr<SGFTreeNode> node) {
-        Q_UNUSED(node)
-        if (item == nullptr) {
-            return false;
-        }
-        auto p = item->parent();
-        if (p == nullptr) {
-            int index = pieceTree->indexOfTopLevelItem(item);
-            pieceTree->takeTopLevelItem(index);
-        }
-        else {
-            p->removeChild(item);
-        }
-        return true;
-    }
+    bool deleteSGFTreeItemGUI(QTreeWidgetItem* item, std::shared_ptr<SGFTreeNode> node);
 
     // 打印棋盘 test BW
-    void printBoard2(std::vector<std::vector<Piece>> & boarder) {
-        for (int i = 0; i < HEIGHT; ++i) {
-            for (int j = 0; j < WIDTH; ++j) {
-                if (boarder[i][j].color == 0) {
-                    std::cout << "B ";
-                } else if (boarder[i][j].color == 1) {
-                    std::cout << "W ";
-                } else {
-                    std::cout << ". ";  // 空格
-                }
-            }
-            std::cout << std::endl;
-        }
-        std::cout << std::endl;
-    }
+    void printBoard2(std::vector<std::vector<Piece>> & boarder);
 
 public:
-    void clear() {
-        board = zeroBoard;
-        //pieceSeq.clear();
-//        while (!redoStack.empty()) {
-//            redoStack.pop();
-//        }
-        moveNumber = 0;
-        allNumber = 0;
-        blackEaten = 0;
-        whiteEaten = 0;
-        setCurrentPlayer(BLACK);
-        repaint();
-        clearJudge();
-        clearRoot();
-        treeItemMap.clear();
-        pieceTree->clear();
-    }
-    void clearJudge() {
-        blackLiberties.clear();
-        whiteLiberties.clear();
-        eatenNowList.clear();
-        repaint();
-    }
+    void clear();
+    void clearJudge();
 
     void setUITree(QTreeWidget* widget) {
         pieceTree = widget;
@@ -1320,18 +424,9 @@ public:
 
 
 public:
-    bool loadDingShiBook(const std::string &filename) {
-        mDingShiBookPath = filename;
-        DingShiBook = sgfParser.parse(filename, DingShiSetupInfo);
-        return true;
-    }
+    bool loadDingShiBook(const std::string &filename);
 
-    bool storeDingShiBook(std::string &filename) {
-        if (filename == "") {
-            filename = mDingShiBookPath;
-        }
-        return sgfParser.saveSGF(filename, DingShiBook, DingShiSetupInfo);
-    }
+    bool storeDingShiBook(std::string &filename);
 
     //A B C
     //A C B
@@ -1373,21 +468,7 @@ public:
 //    }
 
 
-    void getSeq(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st) {
-        if (index == (int)pieceSeq.size() && cur.size() == pieceSeq.size()) {
-            res.push_back(cur);
-            return;
-        }
-        for (size_t i = 0; i < pieceSeq.size(); i++) {
-            if (pieceSeq[i].color == curColor && !st.count(i)) {
-                st.insert(i);
-                cur.push_back(pieceSeq[i]);
-                getSeq(pieceSeq, index + 1, res, cur, (int)(!curColor), st);
-                cur.pop_back();
-                st.erase(i);
-            }
-        }
-    }
+    void getSeq(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
 
     //顺序可能不一定是一黑一白，可能有守角定式（黑先连下2-3手），就是说推断到最前后只剩黑或者只剩白的情况也要继续添加？
     //规定守角定式最多在黑开局的情况下。前边再多2手黑棋。也就是最多3子守角，白棋开始破空。
@@ -1397,11 +478,7 @@ public:
     //不影响定式添加，只影响定式搜索。
     //另外最好搜索局面不要超过12手  12! / 2 ? 接近int上限
     void getEverySeq2(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color);
-    void reverseList(std::vector<std::vector<Piece>>& pieceSeqList) {
-        for (auto &seq : pieceSeqList) {
-            std::reverse(seq.begin(), seq.end());
-        }
-    }
+    void reverseList(std::vector<std::vector<Piece>>& pieceSeqList);
 
     void getSeq2(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
 
@@ -1430,47 +507,12 @@ public:
     void remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res);
 
     //目前是按historyNode做的，也可以按截图内容做
-    void showXuanDian() {
-        if (historyNode == root || historyNode == nullptr) {
-            return;
-        }
-        closeVirtualStep();
-        std::vector<Piece> seqList;
-        auto pNode = historyNode;
-        while (pNode != root && pNode != nullptr) {
-            seqList.push_back(pNode->move);
-            pNode = pNode->parent.lock();
-        }
-        std::reverse(seqList.begin(), seqList.end());
+    void showXuanDian();
 
-        remember4(seqList, mVirtualAns);
-        if (mVirtualAns.size() != 0) {
-            mVirtualOpen = true;
-            mVirtualMax = mVirtualAns.size();
-            mVirtualIndex = (mVirtualIndex + 1) % mVirtualMax;
-            showXuanDianPiece(mVirtualAns);
-            repaint();
-        }
-    }
-
-    void clearXuanDian() {
-        closeVirtualStep();
-        repaint();
-    }
+    void clearXuanDian();
 
     //根据棋盘盘面或者截图来的盘面进行定式选点（1步）
-    void showXuanDianGraph() {
-        qDebug() << "showXuanDianGraph";
-        closeVirtualStep();
-        remember5(board, mVirtualAns);
-        if (mVirtualAns.size() != 0) {
-            mVirtualOpen = true;
-            mVirtualMax = mVirtualAns.size();
-            mVirtualIndex = (mVirtualIndex + 1) % mVirtualMax;
-            showXuanDianPiece(mVirtualAns);
-            repaint();
-        }
-    }
+    void showXuanDianGraph();
     void setSearchStep(int step) {
         mStepN = step;
     }
@@ -1491,232 +533,52 @@ public:
 
     void getNextOneLevelStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, std::vector<std::vector<Piece>>& res);
 
-    void dfs(std::shared_ptr<SGFTreeNode> node, int stepN, std::vector<std::vector<Piece>> &res, std::vector<Piece> vec) {
-        vec.push_back(node->move);
-        // || stepN == 0
-        if (node->branches.size() == 0 || stepN <= 0) {
-            res.push_back(vec);
-            return;
-        }
-        for (auto r : node->branches) {
-            dfs(r, stepN - 1, res, vec);
-        }
-    }
+    void dfs(std::shared_ptr<SGFTreeNode> node, int stepN, std::vector<std::vector<Piece>> &res, std::vector<Piece> vec);
 
     //最多显示20种，所以应当先将stepN调小，越往后越大，前边变化多，后边变化少,仅打印
-    void showNextNStep(std::vector<std::vector<Piece>> &res) {
-        //将分支以多个方框并列显示在界面上侧
-        //按照胜率或者按照常用程度排列
-        if (res.size() == 0) {
-            std::cout << "no match" << std::endl;
-            return;
-        }
-        for (size_t i = 0; i < res.size(); i++) {
-            for (auto r : res[i]) {
-                std::cout << showPiece(r.row, r.col, r.color).toStdString() << " ";
-            }
-            std::cout << std::endl;
-        }
-        std::cout << std::endl;
-    }
+    void showNextNStep(std::vector<std::vector<Piece>> &res);
 
 
-    void showNextNStep2(std::vector<std::vector<Piece>> &res) {
-        //将分支以多个方框并列显示在界面上侧
-        //按照胜率或者按照常用程度排列
-        if (res.size() == 0) {
-            std::cout << "no match" << std::endl;
-            return;
-        }
-        else {
-            std::cout << "has " << res.size() << " type DS " << std::endl;
-        }
-        for (size_t i = 0; i < res.size(); i++) {
-            for (auto r : res[i]) {
-                std::cout << showPiece(r.row, r.col, r.color).toStdString() << " ";
-            }
-            std::cout << std::endl;
-        }
-        std::cout << std::endl;
+    void showNextNStep2(std::vector<std::vector<Piece>> &res);
 
-        DingShiShowWidget* dsList = new DingShiShowWidget;//成员
-        for (size_t i = 0; i < res.size(); i++) {
-            DingShiShow* ds = new DingShiShow(board, res[i]);
-            ds->showDS(i);
-            dsList->addItem(ds);
-        }
-        dsList->showDS();
-    }
+    void showInVirtualPiece(std::vector<std::vector<Piece>> &res, int index);
 
-    void showInVirtualPiece(std::vector<std::vector<Piece>> &res, int index) {
-        if (index < 0 || index >= (int)res.size()) {
-            return;
-        }
-        auto pieceSeq = res[index];
-        mVirtualBoard = zeroBoard;
-        int cnt = 1;
-        for (auto piece : pieceSeq) {
-            mVirtualBoard[piece.row][piece.col].color = piece.color;
-            mVirtualBoard[piece.row][piece.col].moveNumber = cnt++;
-        }
-    }
-
-    void showXuanDianPiece(std::vector<std::vector<Piece>> &res) {
-        mVirtualBoard = zeroBoard;
-        int cnt = 1;
-        for (auto seq : res) {
-            auto piece = seq[0];
-            mVirtualBoard[piece.row][piece.col].color = piece.color;
-            mVirtualBoard[piece.row][piece.col].moveNumber = cnt++;
-        }
-    }
+    void showXuanDianPiece(std::vector<std::vector<Piece>> &res);
 
 private:
 
 
 
-    void adjustColor(std::vector<std::vector<Piece>>& seqList) {
-        for (int i = 0; i < (int)seqList.size(); i++) {
-            for (int j = 0; j < (int)seqList[i].size(); j++) {
-                seqList[i][j].color = !seqList[i][j].color;
-            }
-        }
-    }
+    void adjustColor(std::vector<std::vector<Piece>>& seqList);
 
-    void adjustColor(std::vector<Piece>& seqList) {
-        for (int j = 0; j < (int)seqList.size(); j++) {
-            seqList[j].color = !seqList[j].color;
-        }
-    }
+    void adjustColor(std::vector<Piece>& seqList);
 
     //rotate 4 无旋转 5 TOPRIGHT 6 BOTTOMLEFT 7 BOTTOMRIGHT。不是真的旋转，只是记录一下是哪一种逆操作
     void AdjustPosToLeftDown(std::vector<Piece>& seq, int& rotate);
 
     //按左下对角线对称
-    void symmetrization(std::vector<Piece>& seq) {
-        for (int i = 0; i < (int)seq.size(); i++) {
-            int tmp = seq[i].col;
-            seq[i].col = 18 - seq[i].row;
-            seq[i].row = 18 - tmp;
-        }
-    }
+    void symmetrization(std::vector<Piece>& seq);
 
 
     //逆操作将结果调回原位
-    void adjustResultOrigin(std::vector<std::vector<Piece>>& res, int rotate) {
-        for (int i = 0; i < (int)res.size(); i++) {
-            for (int j = 0; j < (int)res[i].size(); j++) {
-                if (rotate == BOTTOMRIGHT) {
-                    res[i][j].col = 18 - res[i][j].col;
-                }
-                else if (rotate == TOPLEFT) {
-                    res[i][j].row = 18 - res[i][j].row;
-                }
-                else if (rotate == TOPRIGHT) {
-                    res[i][j].row = 18 - res[i][j].row;
-                    res[i][j].col = 18 - res[i][j].col;
-                }
-            }
-        }
-    }
+    void adjustResultOrigin(std::vector<std::vector<Piece>>& res, int rotate);
 
-    bool addnewBranchDS(std::shared_ptr<SGFTreeNode> node, std::vector<Piece> &seq, int index) {
-        if (node == nullptr) {
-            return false;
-        }
-        while (index < (int)seq.size()) {
-            auto newNode = std::make_shared<SGFTreeNode>();
-            newNode->move = seq[index];
-            newNode->parent = node;
-            if (node->branches.size() == 0) {
-                newNode->moveNum = node->moveNum + 1;
-            }
-            else {
-                newNode->moveNum = 1;
-            }
-            node->branches.push_back(newNode);
-            node = newNode;
-            index++;
-        }
-        return true;
-    }
+    bool addnewBranchDS(std::shared_ptr<SGFTreeNode> node, std::vector<Piece> &seq, int index);
 
-    bool addBranchDS(std::shared_ptr<SGFTreeNode> node, std::vector<Piece>& seq) {
-        int i = 0;
-        while (i < (int)seq.size()) {
-            bool has = false;
-            for (int j = 0; j < (int)node->branches.size(); j++) {
-                if (seq[i] == node->branches[j]->move) {
-                    has = true;
-                    node = node->branches[j];
-                    i++;
-                    break;
-                }
-            }
-            if (!has) {
-                //开始添加
-                //把seq[i] 添加到node下。
-                return addnewBranchDS(node, seq, i);
-            }
-        }
-        if (i == (int)seq.size()) {
-            //已完整匹配，已存在
-            qDebug() << "current DS has exists";
-            return false;
-        }
-        return true;
-    }
+    bool addBranchDS(std::shared_ptr<SGFTreeNode> node, std::vector<Piece>& seq);
 
 public:
     //TOSEE: 存的时候统一旋转位置放在左下，然后对称放两种。搜索的时候转化到左下就行了，结果再转化过去就行了
     //如何判断需要旋转，如果60%的棋子在左上右上右下，那么需要转换到左下，存的时候先正常存，再对称存一次
     bool addDSintoBook();
 
-    void openAIMode(bool open) {
-        mMode = open ? AIMode : PlayMode;
-        if (mMode == AIMode) {
-            qDebug() << "AIMode open";
-        }
-        else {
-            qDebug() << "new Mode" <<  mMode;
-        }
-    }
+    void openAIMode(bool open);
 
-    void openTryMode(bool open) {
-        mTryMode = open;
-        if (mTryMode == false) {
-            setBWChange();
-            mTryModeSeq.clear();
-            seqIndex = -1;
-            while (!undoTryStack.empty()) {
-                undoTryStack.pop();
-            }
-            while (!redoTryStack.empty()) {
-                redoTryStack.pop();
-            }
-            refresh();
-        }
-        else {
-            mTryColor = currentPlayer;
-            repaint();
-            setBWChange();
-        }
-    }
-    void refresh() {
-        if (historyNode == nullptr) {
-            board = zeroBoard;
-            repaint();
-            return;
-        }
-        board = historyNode->boardHistory;
-        repaint();
-    }
+    void openTryMode(bool open);
+    void refresh();
 
 
-    void startChooseMode() {
-        moldMode = mMode;
-        mMode = ChooseMode;
-    }
+    void startChooseMode();
 
     void closeChooseMode() {
         mMode = moldMode;
@@ -1731,136 +593,29 @@ public:
     int ownership[19][19];
     std::vector<Region> regions;
 
-    void initializeBoard() {
-        for (int i = 0; i < BOARDWIDTH; ++i) {
-            for (int j = 0; j < BOARDWIDTH; ++j) {
-                board[i][j].color = 2;
-                ownership[i][j] = 2;
-            }
-        }
-    }
+    void initializeBoard();
 
     void identifyRegions();
 
-    void calculateOwnership() {
-        for (int i = 0; i < BOARD_SIZE; ++i) {
-            for (int j = 0; j < BOARD_SIZE; ++j) {
-                ownership[i][j] = 2;
-            }
-        }
+    void calculateOwnership();
 
-        for (const auto& region : regions) {
-            for (const auto &r : region.points) {
-                int x = r.first;
-                int y = r.second;
-                for (int k = 0; k < 4; k++) {
-                    int nx = x + dx[k];
-                    int ny = y + dy[k];
+    bool r();
 
-                    if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
-                        if (board[nx][ny].color == 2) {
-                            if (ownership[nx][ny] == 2) {
-                                ownership[nx][ny] = region.ownerColor;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    bool v();
 
-    bool r() {
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                ownership[i][j] = 2;
-            }
-        }
-        identifyRegions();
-        calculateOwnership();
-        return true;
-    }
-
-    bool v() {
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                ownership[i][j] = 2;
-            }
-        }
-        regions.clear();
-        return true;
-    }
-
-    void completeBoard(std::vector<std::vector<Piece>> &board, std::vector<std::vector<Piece>> &newBoard) {
-        Q_UNUSED(board)
-        Q_UNUSED(newBoard)
-        //考虑每一片棋的辐射范围
-        //形式判断采用补全棋盘的方式，如果是厚势，那么斜45°补全。
-        //如果是拆二拆三，采用向下补全。
-        //然后调用终局判定函数。
-        //吸引力 磁力 辐射
-    }
-    void c() {
-        auto newBoard = zeroBoard;
-        completeBoard(board, newBoard);
-        if (hasCalc == false) {
-            calcGame(board, false);
-            hasCalc = true;
-        }
-        else {
-            hasCalc = false;
-            clearCalcResult();
-            return;
-        }
-    }
+    void completeBoard(std::vector<std::vector<Piece>> &board, std::vector<std::vector<Piece>> &newBoard);
+    void c();
 
 
-    void setCurrentPlayer(int color) {
-        currentPlayer = color;
-        emit playerChange(currentPlayer);
-    }
+    void setCurrentPlayer(int color);
 
-    void swapCurrentPlayer() {
-        if (mTryMode) {
-            if (mPutPieceType == BWChange) {
-                mTryColor = mTryColor == BLACK ? WHITE : BLACK;
-            }
-            else if (mPutPieceType == BAlways) {
-                mTryColor = BLACK;
-
-            }
-            else if (mPutPieceType == WAlways) {
-                mTryColor = WHITE;
-            }
-        }
-        else {
-            if (mPutPieceType == BWChange) {
-                currentPlayer = currentPlayer == BLACK ? WHITE : BLACK;
-            }
-            else if (mPutPieceType == BAlways) {
-                currentPlayer = BLACK;
-            }
-            else if (mPutPieceType == WAlways) {
-                currentPlayer = WHITE;
-            }
-        }
-        //同时设置界面label提示，或者通知mainWindow? emit playerChange(currentPlayer);
-        //setColorLabel(currentPlayer);
-        emit playerChange(currentPlayer);
-    }
+    void swapCurrentPlayer();
 
     int getCurrentPlayer() {
         return currentPlayer;
     }
 
-    void ChangeShouShuState() {
-        if (mShouShuState == SHOWSHOUSHU) {
-            mShouShuState = NOSHOWSHU;
-        }
-        else {
-            mShouShuState = SHOWSHOUSHU;
-        }
-        repaint();
-    }
+    void ChangeShouShuState();
 
     std::shared_ptr<SGFTreeNode> getCurrentNode() {
         return historyNode;
@@ -1868,29 +623,11 @@ public:
 private:
 
 
-    bool isOccupied(int row, int col) {
-        // 检查是否有棋子在这个位置
-        if (board[row][col].color != 2) {
-            return true;
-        }
-        return false;
-    }
+    bool isOccupied(int row, int col);
 
-    bool isOccupied(std::vector<std::vector<Piece>> &boarder, int row, int col) {
-        // 检查是否有棋子在这个位置
-        if (boarder[row][col].color != 2) {
-            return true;
-        }
-        return false;
-    }
+    bool isOccupied(std::vector<std::vector<Piece>> &boarder, int row, int col);
 
-    void closeVirtualStep() {
-        mVirtualOpen = false;
-        mVirtualMax = -1;
-        mVirtualIndex = -1;
-        mVirtualBoard = zeroBoard;
-        mVirtualAns.clear();
-    }
+    void closeVirtualStep();
 
     int hoverRow; // 当前鼠标所在行
     int hoverCol; // 当前鼠标所在列
