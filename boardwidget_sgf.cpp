@@ -414,6 +414,9 @@ if (root != nullptr) {
 clear();
 }
 root = sgfParser.parse(filename, setupInfo);
+if (root == nullptr) {
+return false;
+}
 root->move.color = -1;
 showSGF(root, nullptr, 0, 0);
 repaint();
@@ -432,8 +435,7 @@ qDebug() << "Read KM " << mSetting.komi;
 }
 
 bool GoBoardWidget::saveSGF(const std::string &filename) {
-sgfParser.saveSGF(filename, root, setupInfo);
-return true;
+return sgfParser.saveSGF(filename, root, setupInfo);
 }
 
 bool GoBoardWidget::deleteSGFTreeItem(QTreeWidgetItem* item) {
