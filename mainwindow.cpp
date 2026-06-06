@@ -42,6 +42,11 @@ MainWindow::MainWindow(QWidget *parent)
     gameSplitter->setStretchFactor(0, 1);
     gameSplitter->setStretchFactor(1, 3);
     gameSplitter->setStretchFactor(2, 1);
+    // 替换 gameWidget 的旧布局
+    QLayout *oldLayout = ui->gameWidget->layout();
+    if (oldLayout) {
+        delete oldLayout;
+    }
     QHBoxLayout *gameLayout = new QHBoxLayout(ui->gameWidget);
     gameLayout->setContentsMargins(0, 0, 0, 0);
     gameLayout->addWidget(gameSplitter);
