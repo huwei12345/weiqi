@@ -202,7 +202,9 @@ void Kata::getAIPiece(Piece nowPiece, int color) {
             emit getAIPieceSuccess(nullptr);
         }
     }
-    emit getAIPieceSuccess(nullptr);
+    else {
+        emit getAIPieceSuccess(nullptr);
+    }
 }
 
 bool Kata::isValid(Piece piece) {
