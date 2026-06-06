@@ -19,6 +19,10 @@ SOURCES += \
     MyProtocolStream.cpp \
     aboutdialog.cpp \
     boardwidget.cpp \
+    boardwidget_paint.cpp \
+    boardwidget_territory.cpp \
+    boardwidget_dingshi.cpp \
+    boardwidget_sgf.cpp \
     choosestepdialog.cpp \
     deepanalyzedialog.cpp \
     dingshishow.cpp \
