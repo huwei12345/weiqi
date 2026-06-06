@@ -98,7 +98,6 @@ protected:
     void updateVirtualMoveLabel(QPainter& painter, int gridSize, std::vector<std::vector<Piece>>& virtualBoard);
     void updateMoveLabel(QPainter& painter, int gridSize);
     void updateTrySeq(QPainter& painter, int gridSize);
-    bool containCricle(int centerX, int centerY, int radus, int hoverX, int hoverY);
 
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
@@ -151,7 +150,6 @@ protected:
     bool isEye(std::vector<std::vector<Piece>> & boarder, int x, int y, int color);
     int isEyes(std::set<std::pair<int, int>> &liberties);
     int isEyes(std::vector<std::vector<Piece>> & boarder, std::shared_ptr<Filed> spaceFiled);
-    bool canBeEye();
     bool isAlive(std::set<std::pair<int, int>> &liberties);
     bool isAlive(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed);
     bool judgeJieZheng(std::vector<std::vector<Piece>>& boarder);
@@ -159,8 +157,6 @@ protected:
     // ========== 气与邻域 ==========
     int getAceOfPoint(std::vector<std::vector<Piece>>& boarder, int row, int col, int color);
     int getAceOfOnePoint(std::vector<std::vector<Piece>>& boarder, int row, int col);
-    bool hasAceOfPeace(int row, int col, int color);
-    bool hasDiff(std::vector<std::vector<Piece>> &boarder, int row, int col, int color);
     void getAllNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans);
     void getObliqueNeighbor(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<Piece>& ans, std::vector<Piece>& obAns);
 
@@ -183,17 +179,12 @@ public:
     void getGameResult();
     bool isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult);
     void getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap);
-    int countCapturedStones2(int color);
     bool bfs(int x, int y, int color, std::set<std::pair<int, int>>& group, std::set<std::pair<int, int>>& liberties, std::set<std::pair<int, int>>& eyes);
     void clearCalcResult();
     void showEndResult();
     void showJudgeCalc();
     void clearJudgeCalc();
     void initializeBoard();
-    void identifyRegions();
-    void calculateOwnership();
-    bool r();
-    bool v();
 
     // ========== AI ==========
     void putAIPiece(Piece* piece);

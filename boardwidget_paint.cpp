@@ -781,14 +781,6 @@ swapCurrentPlayer();
 repaint();
 }
 
-// 重做：前进到SGF树的第一个分支子节点
-bool GoBoardWidget::containCricle(int centerX, int centerY, int radus, int hoverX, int hoverY) {
-if (pow(centerX - hoverX, 2) + pow(centerY - hoverY, 2) <= pow(radus, 2)) {
-return true;
-}
-return false;
-}
-
 bool GoBoardWidget::onLeftClick(QMouseEvent *event) {
 if (mTryMode == true) {
 onLeftClickTry(event);

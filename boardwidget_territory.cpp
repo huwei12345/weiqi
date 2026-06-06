@@ -1003,35 +1003,6 @@ return isBordered;
 }
 
 // BFS遍历对方棋块，统计被提取的棋子数量
-int GoBoardWidget::countCapturedStones2(int color) {
-int captured = 0;
-std::set<std::pair<int, int>> visited;
-for (int i = 0; i < BOARDWIDTH; i++) {
-for (int j = 0; j < BOARDWIDTH; j++) {
-if (board[i][j].color != 2 && board[i][j].color != color && visited.find({i, j}) == visited.end()) {
-if (i == 5 && j == 10) {
-qDebug() << "point";
-}
-int opponentColor = (color == 1) ? 0 : 1;
-std::set<std::pair<int, int>> group;
-std::set<std::pair<int, int>> liberties;
-std::set<std::pair<int, int>> eyes;
-bool isAlive = bfs(i, j, opponentColor, group, liberties, eyes);
-for (const auto& p : group) {
-visited.insert(p);
-}
-if (!isAlive) {
-for (auto r : group) {
-eatenNowList.push_back(r);
-}
-captured += group.size();
-}
-}
-}
-}
-return captured;
-}
-
 // 获取棋盘上所有棋子的所有合法排列顺序（用于定式匹配）
 bool GoBoardWidget::isAlive(std::set<std::pair<int, int>> &liberties) {
 std::set<std::pair<int, int>> visited;
@@ -1049,51 +1020,6 @@ continue;
 return true;
 }
 
-// BFS识别棋盘上的所有棋块区域，统计每个区域的气数
-void GoBoardWidget::identifyRegions() {
-bool visited[19][19];
-for (auto& r : visited) {
-for (auto&b : r) {
-b = false;
-}
-}
-regions.clear();
-for (int i = 0; i < BOARD_SIZE; ++i) {
-for (int j = 0; j < BOARD_SIZE; ++j) {
-if (board[i][j].color != 2 && !visited[i][j]) {
-Region region;
-region.ownerColor = board[i][j].color;
-region.liberties = 0;
-std::queue<std::pair<int, int>> q;
-q.push({i, j});
-visited[i][j] = true;
-
-while (!q.empty()) {
-auto r = q.front();
-int x = r.first;
-int y = r.second;
-q.pop();
-region.points.push_back({x, y});
-
-for (int k = 0; k < 4; k++) {
-int nx = x + dx[k];
-int ny = y + dy[k];
-
-if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
-if (board[nx][ny].color == region.ownerColor && !visited[nx][ny]) {
-visited[nx][ny] = true;
-q.push({nx, ny});
-} else if (board[nx][ny].color == 2) {
-region.liberties++;
-}
-}
-}
-}
-regions.push_back(region);
-}
-}
-}
-}
 // ============================================================
 // 以下函数从 boardwidget.h 移出
 // ============================================================
@@ -1275,23 +1201,6 @@ cnt++;
 }
 }
 return cnt;
-}
-
-bool GoBoardWidget::hasAceOfPeace(int row, int col, int color) {
-//可优化
-return getAceOfPoint(board, row, col, color) > 0;
-}
-
-bool GoBoardWidget::hasDiff(std::vector<std::vector<Piece>> &boarder, int row, int col, int color) {
-bool flag = false;
-for (int i = 0; i < 4; i++) {
-if (row + dx[i] >= 0 && row + dx[i] < 19 && col + dy[i] >= 0 && col + dy[i] < 19
-&& boarder[row + dx[i]][col + dy[i]].color != color) {
-flag = true;
-break;
-}
-}
-return flag;
 }
 
 int GoBoardWidget::eatChess(std::vector<std::vector<Piece>> &boarder, int row, int col, int color) {
@@ -1508,52 +1417,3 @@ ownership[i][j] = 2;
 }
 }
 }
-
-void GoBoardWidget::calculateOwnership() {
-for (int i = 0; i < BOARD_SIZE; ++i) {
-for (int j = 0; j < BOARD_SIZE; ++j) {
-ownership[i][j] = 2;
-}
-}
-
-for (const auto& region : regions) {
-for (const auto &r : region.points) {
-int x = r.first;
-int y = r.second;
-for (int k = 0; k < 4; k++) {
-int nx = x + dx[k];
-int ny = y + dy[k];
-
-if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
-if (board[nx][ny].color == 2) {
-if (ownership[nx][ny] == 2) {
-ownership[nx][ny] = region.ownerColor;
-}
-}
-}
-}
-}
-}
-}
-
-bool GoBoardWidget::r() {
-for (int i = 0; i < 19; i++) {
-for (int j = 0; j < 19; j++) {
-ownership[i][j] = 2;
-}
-}
-identifyRegions();
-calculateOwnership();
-return true;
-}
-
-bool GoBoardWidget::v() {
-for (int i = 0; i < 19; i++) {
-for (int j = 0; j < 19; j++) {
-ownership[i][j] = 2;
-}
-}
-regions.clear();
-return true;
-}
-
