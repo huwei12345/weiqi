@@ -1366,6 +1366,7 @@ floodFill4(row, col, visited, territory, filedLiberties);
 }
 qDebug() << "blackTerritory " << territory[0] << " whiteTerritory " << territory[1] << "spaceTerritory" << territory[2];
 repaint();
+return true;
 }
 
 bool GoBoardWidget::floodFill(int x, int y, std::vector<std::vector<bool>>& visited, int& blackTerritory, int& whiteTerritory, std::set<std::pair<int, int>>& liberties) {

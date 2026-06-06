@@ -7,10 +7,12 @@ GameSettings::GameSettings()
 
 QString GameSettings::toSGFHead()
 {
-    //序列化
+    //TODO: 序列化
+    return QString();
 }
 
 QString GameSettings::loadSGFHead()
 {
-
+    //TODO: 反序列化
+    return QString();
 }

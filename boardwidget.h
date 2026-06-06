@@ -18,8 +18,6 @@
 #include <queue>
 #include <stack>
 #include <iostream>
-#include <fstream>
-#include <regex>
 #include <set>
 
 #include "dingshishow.h"
@@ -28,11 +26,6 @@
 #include "piece.h"
 #include "sgfparser.h"
 #include "timecontrol.h"
-
-extern int dx[4];
-extern int dy[4];
-extern int ox[4];
-extern int oy[4];
 
 class TreeData {
 public:
