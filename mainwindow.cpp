@@ -836,6 +836,7 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
     std::cout << "\n\n";
     fflush(stdout);
     DeepAnalyzeDialog* dialog = new DeepAnalyzeDialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->showAnalyzeResult(analysis);
     dialog->show();
 
