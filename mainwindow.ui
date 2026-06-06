@@ -44,7 +44,7 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QLabel" name="label_4">
+        <widget class="QLabel" name="researchLabel">
          <property name="text">
           <string>研究</string>
          </property>
@@ -209,10 +209,10 @@
      </widget>
     </item>
     <item row="3" column="0">
-     <widget class="QWidget" name="widget" native="true">
+     <widget class="QWidget" name="matchToolbar" native="true">
       <layout class="QHBoxLayout" name="horizontalLayout_7">
        <item>
-        <widget class="QLabel" name="label_3">
+        <widget class="QLabel" name="matchLabel">
          <property name="text">
           <string>比赛</string>
          </property>
@@ -349,7 +349,7 @@
         </spacer>
        </item>
        <item>
-        <widget class="QLabel" name="label_2">
+        <widget class="QLabel" name="stateLabel">
          <property name="text">
           <string>状态</string>
          </property>
@@ -405,7 +405,7 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QLabel" name="label">
+        <widget class="QLabel" name="sliderLabel">
          <property name="text">
           <string>进度条</string>
          </property>
@@ -520,17 +520,17 @@
            <widget class="WinRateBar" name="rateBar" native="true"/>
           </item>
           <item>
-           <widget class="QWidget" name="widget_3" native="true">
+           <widget class="QWidget" name="analysisStatsPanel" native="true">
             <layout class="QGridLayout" name="gridLayout_2">
              <item row="2" column="0">
-              <widget class="QLabel" name="label_5">
+              <widget class="QLabel" name="winrateTitleLabel">
                <property name="text">
                 <string>胜率</string>
                </property>
               </widget>
              </item>
              <item row="3" column="0">
-              <widget class="QLabel" name="label_7">
+              <widget class="QLabel" name="territoryTitleLabel">
                <property name="text">
                 <string>目数差</string>
                </property>
@@ -558,7 +558,7 @@
               </widget>
              </item>
              <item row="4" column="0">
-              <widget class="QLabel" name="label_9">
+              <widget class="QLabel" name="visitsTitleLabel">
                <property name="text">
                 <string>计算量</string>
                </property>
@@ -605,7 +605,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QWidget" name="widget_2" native="true">
+        <widget class="QWidget" name="rightPanel" native="true">
          <layout class="QHBoxLayout" name="horizontalLayout_6">
           <property name="spacing">
            <number>0</number>
@@ -650,7 +650,7 @@
            </spacer>
           </item>
           <item>
-           <widget class="QWidget" name="widget_4" native="true">
+           <widget class="QWidget" name="notesContainer" native="true">
             <layout class="QVBoxLayout" name="verticalLayout_2">
              <item>
               <widget class="QPlainTextEdit" name="plainTextEdit"/>

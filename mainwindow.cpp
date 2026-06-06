@@ -876,7 +876,7 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
     winRateGraph->setRenderHint(QPainter::Antialiasing);
     winRateGraph->series1 = series1;
     winRateGraph->series2 = series2;
-    auto layout = ui->widget_3->layout();
+    auto layout = ui->analysisStatsPanel->layout();
     layout->addWidget(winRateGraph);
     winRateGraph->show();
     ui->analyzePanel->show();
