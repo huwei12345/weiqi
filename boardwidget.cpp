@@ -1,5 +1,7 @@
 #include "boardwidget.h"
 
+// GoBoardWidget 核心逻辑：构造函数、模式切换、落子提子、通用工具函数
+
 bool GoBoardWidget::checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder) {
 if (isOccupied(boarder, row, col)) {
 return false;

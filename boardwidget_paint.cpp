@@ -1,5 +1,7 @@
 #include "boardwidget.h"
 
+// 绘制与交互：paintEvent、鼠标/键盘事件、棋盘绘制、AI 分析显示
+
 void GoBoardWidget::paintAIAnalyze(QPainter& painter, int gridSize) {
 QPen penold = painter.pen();
 int row = 0;

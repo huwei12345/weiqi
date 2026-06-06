@@ -1,5 +1,7 @@
 #include "boardwidget.h"
 
+// SGF 操作：棋谱读写、树节点管理、TreeWidget 显示、压缩
+
 bool GoBoardWidget::showSGF(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* parent, int compress, bool isBranch) {
 if (node == root && node != nullptr) {
 bool flag = false;

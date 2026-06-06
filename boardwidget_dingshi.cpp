@@ -1,5 +1,7 @@
 #include "boardwidget.h"
 
+// 定式系统：定式匹配、选点显示、入库、旋转对称变换
+
 void GoBoardWidget::remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
 if (DingShiBook == nullptr) {
 qDebug() << "no DingShiBook";

@@ -1,5 +1,7 @@
 #include "boardwidget.h"
 
+// 终局判定与形式判断：BFS、floodFill、眼位判断、气计算、区域归属、目数计算
+
 bool GoBoardWidget::bfs(int x, int y, int color, std::set<std::pair<int, int>>& group, std::set<std::pair<int, int>>& liberties, std::set<std::pair<int, int>>& eyes) {
 std::queue<std::pair<int, int>> q;
 q.push({x, y});
