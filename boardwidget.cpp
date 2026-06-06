@@ -223,7 +223,6 @@ putPiece(row, col, color, boarder);
 showPoint(row, col, color);
 setMoveNum(node, OtherBranchPut);
 swapCurrentPlayer();
-//pieceSeq.push_back(board[row][col]);
 return true;
 }
 else {
@@ -236,9 +235,6 @@ void GoBoardWidget::putPiece(int row, int col, int color, std::vector<std::vecto
 boarder[row][col].color = color;
 boarder[row][col].row = row;
 boarder[row][col].col = col;
-//board[row][col].moveNumber = moveNumber++;  // 记录下棋的手数
-//pieceSeq.push_back(board[row][col]);
-//printBoard2(boarder);
 }
 
 bool GoBoardWidget::putPieceTry(int row, int col, int color) {
@@ -257,8 +253,6 @@ void GoBoardWidget::delPiece(int row, int col) {
 board[row][col].color = 2;
 board[row][col].row = row;
 board[row][col].col = col;
-//board[row][col].moveNumber = moveNumber++;  // 记录下棋的手数
-//pieceSeq.push_back(board[row][col]);
 }
 
 void GoBoardWidget::setMoveNum(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut) {
@@ -492,10 +486,6 @@ repaint();
 
 void GoBoardWidget::clear() {
 board = zeroBoard;
-//pieceSeq.clear();
-//        while (!redoStack.empty()) {
-//            redoStack.pop();
-//        }
 moveNumber = 0;
 allNumber = 0;
 blackEaten = 0;

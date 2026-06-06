@@ -761,14 +761,6 @@ void MainWindow::on_AIPlayBtn_clicked(bool checked)
 //形式判断
 void MainWindow::on_judgeBtn_clicked(bool checked)
 {
-//    qDebug() << (checked ? "open Judge" : "close Judge");
-//    //auto p = goWidget->calculateScore2(checked);
-//    if (checked) {
-//        goWidget->r();
-//    }
-//    else {
-//        goWidget->v();
-//    }
     if (checked) {
         QMetaObject::invokeMethod(mKata, "calculateScore", Qt::QueuedConnection, Q_ARG(std::shared_ptr<SGFTreeNode>, goWidget->getCurrentNode()), Q_ARG(JudgeInfo*, goWidget->mJudgeInfo));
     }

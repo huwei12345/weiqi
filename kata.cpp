@@ -511,15 +511,6 @@ void Kata::startKataAnalyze(std::shared_ptr<SGFTreeNode> node, ThreadSafeQueue<Q
     mAnalyzeQueue->clear();
     mAnalyzeOutput.clear();
     kataGoProcess->write("kata-analyze 100\n");
-//    qDebug() << "katago2: " << mAnalyzeOutput;
-//    QString tmp = mAnalyzeOutput;
-//    kataGoProcess->write("\r\n");
-//    if (tmp.size() != 0) {
-//        bool ret = info->parse(tmp);
-//        if (ret) {
-//            emit analyzeResultUpdate();
-//        }
-    //    }
 }
 
 void Kata::stopKataAnalyze()
