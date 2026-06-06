@@ -80,6 +80,9 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+    delete mSoftSetting;
+    delete recTool;
+    delete mAnalyzeQueue;
 }
 
 void MainWindow::showSetupInfo(std::map<std::string, std::string> setupInfo)

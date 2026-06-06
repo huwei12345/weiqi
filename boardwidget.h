@@ -39,6 +39,7 @@ class GoBoardWidget : public QWidget {
 
 public:
     explicit GoBoardWidget(QWidget *parent = nullptr);
+    ~GoBoardWidget();
 
     // ========== 嵌套类型 ==========
     class Filed {

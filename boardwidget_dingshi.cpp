@@ -619,9 +619,11 @@ std::cout << std::endl;
 }
 std::cout << std::endl;
 
-DingShiShowWidget* dsList = new DingShiShowWidget;//成员
+DingShiShowWidget* dsList = new DingShiShowWidget;
+dsList->setAttribute(Qt::WA_DeleteOnClose);
 for (size_t i = 0; i < res.size(); i++) {
 DingShiShow* ds = new DingShiShow(board, res[i]);
+ds->setParent(dsList);
 ds->showDS(i);
 dsList->addItem(ds);
 }
