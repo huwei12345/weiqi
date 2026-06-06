@@ -838,6 +838,13 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
 
 
 
+    // 清理旧图表
+    if (m_winRateGraph != nullptr) {
+        ui->analysisStatsPanel->layout()->removeWidget(m_winRateGraph);
+        delete m_winRateGraph;
+        m_winRateGraph = nullptr;
+    }
+
     // 创建QLineSeries来表示胜率或目数差
     // 创建两个 QLineSeries：一个表示目数差距，另一个表示胜率
     QLineSeries *series1 = new QLineSeries();
@@ -872,12 +879,11 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
     series2->attachAxis(axisY2);  // 胜率的折线使用这个 Y 轴
 
     // 创建图表视图
-    WinRateGraph *winRateGraph = new WinRateGraph(chart, goWidget);
-    winRateGraph->setRenderHint(QPainter::Antialiasing);
-    winRateGraph->series1 = series1;
-    winRateGraph->series2 = series2;
+    m_winRateGraph = new WinRateGraph(chart, goWidget);
+    m_winRateGraph->setRenderHint(QPainter::Antialiasing);
+    m_winRateGraph->series1 = series1;
+    m_winRateGraph->series2 = series2;
     auto layout = ui->analysisStatsPanel->layout();
-    layout->addWidget(winRateGraph);
-    winRateGraph->show();
+    layout->addWidget(m_winRateGraph);
     ui->analyzePanel->show();
 }
