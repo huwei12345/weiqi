@@ -25,9 +25,12 @@ All source files are in the project root (flat layout). Auto-generated `ui_*.h` 
 
 ### Core Components
 
-- **`boardwidget.h/.cpp`** (~5600 lines) — The monolithic center of the app. Contains two classes:
-  - `GoGameLogic`: board state, move validation, capture logic (liberty counting), territory scoring (flood-fill), SGF tree navigation.
-  - `GoBoardWidget`: inherits `GoGameLogic`, handles all rendering (`paintEvent`) and user interaction. Manages board modes (`PlayMode`, `TryMode`, `PutMode`, `PracticeMode`, `SearchMode`, `DingShiMode`, `AIMode`, `ChooseMode`).
+- **`boardwidget.h`** (~360 lines) — `GoBoardWidget` class declaration with nested types `Filed` and `Region`. Methods are implemented across 5 .cpp files:
+  - **`boardwidget.cpp`** — Constructor, mode switching, move/capture logic, utility functions.
+  - **`boardwidget_paint.cpp`** — `paintEvent`, mouse/keyboard events, board rendering, AI analysis display.
+  - **`boardwidget_territory.cpp`** — Territory calculation, flood-fill, eye detection, game-end scoring, region ownership.
+  - **`boardwidget_dingshi.cpp`** — Joseki matching, selection display, book management, rotation/symmetry transforms.
+  - **`boardwidget_sgf.cpp`** — SGF file read/write, tree node management, TreeWidget display, compression.
 
 - **`piece.h/.cpp`** — Core data types: `Piece`, `JudgeInfo`, `AnalyzeInfo`, `InfoMove`; enums `PieceColor`, `BoardModeType`, `GameState`, `PutPieceType`.
 
