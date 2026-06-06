@@ -95,7 +95,7 @@ void MainWindow::showSetupInfo(std::map<std::string, std::string> setupInfo)
     for (auto info : setupInfo) {
         str += QString::fromStdString(info.first + " : " + info.second + "  ");
     }
-    ui->textEdit->append(str);
+    ui->statusLabel->setText(str);
 }
 
 

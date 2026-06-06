@@ -16,7 +16,7 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QGridLayout" name="gridLayout">
     <item row="0" column="0">
-     <widget class="QTextEdit" name="textEdit">
+     <widget class="QLabel" name="statusLabel">
       <property name="sizePolicy">
        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
         <horstretch>0</horstretch>
@@ -29,7 +29,7 @@
         <height>30</height>
        </size>
       </property>
-      <property name="readOnly">
+      <property name="wordWrap">
        <bool>true</bool>
       </property>
      </widget>
