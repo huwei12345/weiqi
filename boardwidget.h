@@ -39,69 +39,6 @@ public:
 };
 Q_DECLARE_METATYPE(TreeData)
 
-//重构
-class GoGameLogic : public QWidget {
-    Q_OBJECT
-
-public:
-    explicit GoGameLogic(QWidget *parent = nullptr) : QWidget(parent){
-
-    }
-//    initializeBoard();// (初始化棋盘)
-//    startNewGame();// (开始新游戏)
-//    setBoardSize(int size);// (设置棋盘大小)
-//    playMove(int x, int y);// (执行玩家落子)
-//    isMoveLegal(int x, int y);// (检查落子是否合法)
-//    checkCapture(int x, int y);// (检查是否有提子)
-//    switchPlayer();// (切换玩家)
-//    isGameOver();// (判断游戏是否结束)
-//    calculateScore();// (计算得分)
-//    undoMove();// (悔棋)
-//    loadGameState();// (加载游戏状态)
-//    saveGameState();// (保存游戏状态)
-
-//    checkVictory();// (检查胜负)
-//    printBoard();// (打印棋盘)
-
-//    getCurrentBoardState(); //提供当前棋盘的状态，方便GameResearch类加载和使用。
-//    getMoveHistory(); //提供当前棋局的历史记录，供研究模式分析使用。
-//    checkGameOver(); //判断游戏是否结束，供研究模式在加载棋局后判断当前状态。
-
-    std::vector<std::vector<Piece>> board;//棋盘状态
-    std::vector<std::vector<Piece>> zeroBoard;// x y 2
-    Qt::GlobalColor currentPlayer; //当前玩家
-    //Player currentPlayer (当前玩家，黑或白)
-    GameSettings settings; //(游戏规则设置)
-    TimeControl timeControl; //(时间管理)
-
-    GameState gameState; //游戏状态
-    std::stack<std::vector<std::vector<Piece>>> MoveHistory; //(历史记录)
-    std::vector<Piece> CapturedStones; //被提子列表
-    int blackEaten;
-    int whiteEaten;
-    const int BoardSize = 19; //棋盘大小
-    int GameOverFlag; //游戏结束标志
-    std::vector<Piece> pieceSeq;//手数顺序
-
-
-    //QPixmap blackPiece; // 黑棋图片
-    //QPixmap whitePiece; // 白棋图片
-
-    //std::stack<std::vector<std::vector<Piece>>> redoStack;  // 重做栈（用于重做）
-    int moveNumber;//当前手数
-
-    std::vector<std::pair<int, int>> blackLiberties;//黑气
-    std::vector<std::pair<int, int>> whiteLiberties;//白气
-    std::vector<std::pair<int, int>> eatenNowList;
-
-    float tiemu;//贴目
-    std::shared_ptr<SGFTreeNode> root;
-    SGFParser sgfParser;
-
-    QTreeWidget* pieceTree;
-};
-
-
 class GoBoardWidget : public QWidget {
     Q_OBJECT
 public:
