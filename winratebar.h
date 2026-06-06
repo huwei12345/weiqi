@@ -5,7 +5,6 @@
 
 #include <QWidget>
 #include <QPainter>
-#include <QTimer>
 
 class WinRateBar : public QWidget
 {

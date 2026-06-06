@@ -13,10 +13,10 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QMetaObject>
+#include <QThread>
 #include <QTimer>
 #include <QValueAxis>
 
-#include <QtCharts/QLineSeries>
 #include <QtCharts/QLineSeries>
 
 MainWindow::MainWindow(QWidget *parent)

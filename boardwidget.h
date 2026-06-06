@@ -4,15 +4,12 @@
 #include <QWidget>
 #include <QPainter>
 #include <QPen>
-#include <QBrush>
-#include <QFont>
 #include <QMouseEvent>
 #include <QKeyEvent>
 #include <QWheelEvent>
 #include <QDebug>
 #include <QTreeWidget>
 #include <QVariant>
-#include <QThread>
 #include <cmath>
 #include <algorithm>
 #include <queue>
