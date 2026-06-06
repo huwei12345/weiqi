@@ -275,6 +275,7 @@ void MainWindow::on_toolButton_27_clicked()
         //ui->ImageLabel->setPixmap(QPixmap::fromImage(image));
         // 创建 QLabel 来显示图片
             QLabel *label = new QLabel;
+            label->setAttribute(Qt::WA_DeleteOnClose);
             // 加载图片
             QPixmap r = QPixmap::fromImage(image);
             label->setPixmap(r);
@@ -291,6 +292,7 @@ void MainWindow::on_toolButton_27_clicked()
     } else {
         //ui->ImageLabel->setText("No image in clipboard");
         QLabel *label = new QLabel;
+        label->setAttribute(Qt::WA_DeleteOnClose);
         // 加载图片
         label->setText("No image in clipboard");
         label->setWindowTitle("Image Display");
