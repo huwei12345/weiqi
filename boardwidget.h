@@ -243,6 +243,7 @@ public:
     void remember(int row, int col, std::vector<std::vector<Piece>>& ans) { remember(board, row, col, currentPlayer, mStepN, ans); }
     void remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
     void remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
+    void rememberImpl(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res, bool showResult);
     void remember5(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res);
     void remember3(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
     void remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res);

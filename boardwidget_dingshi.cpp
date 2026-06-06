@@ -3,59 +3,15 @@
 // 定式系统：定式匹配、选点显示、入库、旋转对称变换
 
 void GoBoardWidget::remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
-if (DingShiBook == nullptr) {
-qDebug() << "no DingShiBook";
-return;
-}
-if (isOccupied(row, col)) {
-qDebug() << "not black";
-return;
-}
-std::vector<std::vector<Piece>> seqList;
-getEverySeq2(boarder, seqList, color);
-int rotate = 0;
-if (seqList.size() == 0) {
-return;
-}
-{
-auto pieceSeq = seqList[0];
-AdjustPosToLeftDown(pieceSeq, rotate);
-std::cout << std::endl;
-if (rotate == BOTTOMRIGHT) {
-col = 18 - col;
-}
-else if (rotate == TOPLEFT) {
-row = 18 - row;
-}
-else if (rotate == TOPRIGHT) {
-row = 18 - row;
-col = 18 - col;
-}
-}
-for (size_t i = 0; i < seqList.size(); i++) {
-auto pieceSeq = seqList[i];
-AdjustPosToLeftDown(pieceSeq, rotate);
-getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
-}
-{
-adjustColor(seqList);
-std::vector<std::vector<Piece>> colorRes;
-for (size_t i = 0; i < seqList.size(); i++) {
-auto pieceSeq = seqList[i];
-AdjustPosToLeftDown(pieceSeq, rotate);
-getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
-}
-adjustColor(colorRes);
-for (auto x : colorRes) {
-res.push_back(x);
-}
-}
-adjustResultOrigin(res, rotate);
-showNextNStep2(res);
+    rememberImpl(boarder, row, col, color, stepN, res, true);
 }
 
 // 同remember，但只获取结果，不进行显示
 void GoBoardWidget::remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
+    rememberImpl(boarder, row, col, color, stepN, res, false);
+}
+
+void GoBoardWidget::rememberImpl(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res, bool showResult) {
 if (DingShiBook == nullptr) {
 qDebug() << "no DingShiBook";
 return;
@@ -104,6 +60,9 @@ res.push_back(x);
 }
 }
 adjustResultOrigin(res, rotate);
+if (showResult) {
+    showNextNStep2(res);
+}
 }
 
 // 按截图做定式选点功能，只要第一步
