@@ -1770,3 +1770,697 @@ int GoBoardWidget::getAceOfPoint(std::vector<std::vector<Piece>>& boarder, int r
     }
     return ace;
 }
+
+// 定式选点：根据盘面匹配定式库，获取后续N步推荐着法（含显示）
+void GoBoardWidget::remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
+    if (DingShiBook == nullptr) {
+        qDebug() << "no DingShiBook";
+        return;
+    }
+    if (isOccupied(row, col)) {
+        qDebug() << "not black";
+        return;
+    }
+    std::vector<std::vector<Piece>> seqList;
+    getEverySeq2(boarder, seqList, color);
+    int rotate = 0;
+    if (seqList.size() == 0) {
+        return;
+    }
+    {
+        auto pieceSeq = seqList[0];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        std::cout << std::endl;
+        if (rotate == BOTTOMRIGHT) {
+            col = 18 - col;
+        }
+        else if (rotate == TOPLEFT) {
+            row = 18 - row;
+        }
+        else if (rotate == TOPRIGHT) {
+            row = 18 - row;
+            col = 18 - col;
+        }
+    }
+    for (size_t i = 0; i < seqList.size(); i++) {
+        auto pieceSeq = seqList[i];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
+    }
+    {
+        adjustColor(seqList);
+        std::vector<std::vector<Piece>> colorRes;
+        for (size_t i = 0; i < seqList.size(); i++) {
+            auto pieceSeq = seqList[i];
+            AdjustPosToLeftDown(pieceSeq, rotate);
+            getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
+        }
+        adjustColor(colorRes);
+        for (auto x : colorRes) {
+            res.push_back(x);
+        }
+    }
+    adjustResultOrigin(res, rotate);
+    showNextNStep2(res);
+}
+
+// 同remember，但只获取结果，不进行显示
+void GoBoardWidget::remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
+    if (DingShiBook == nullptr) {
+        qDebug() << "no DingShiBook";
+        return;
+    }
+    if (isOccupied(row, col)) {
+        qDebug() << "not black";
+        return;
+    }
+    std::vector<std::vector<Piece>> seqList;
+    getEverySeq2(boarder, seqList, color);
+    int rotate = 0;
+    if (seqList.size() == 0) {
+        return;
+    }
+    {
+        auto pieceSeq = seqList[0];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        std::cout << std::endl;
+        if (rotate == BOTTOMRIGHT) {
+            col = 18 - col;
+        }
+        else if (rotate == TOPLEFT) {
+            row = 18 - row;
+        }
+        else if (rotate == TOPRIGHT) {
+            row = 18 - row;
+            col = 18 - col;
+        }
+    }
+    for (size_t i = 0; i < seqList.size(); i++) {
+        auto pieceSeq = seqList[i];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
+    }
+    {
+        adjustColor(seqList);
+        std::vector<std::vector<Piece>> colorRes;
+        for (size_t i = 0; i < seqList.size(); i++) {
+            auto pieceSeq = seqList[i];
+            AdjustPosToLeftDown(pieceSeq, rotate);
+            getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
+        }
+        adjustColor(colorRes);
+        for (auto x : colorRes) {
+            res.push_back(x);
+        }
+    }
+    adjustResultOrigin(res, rotate);
+}
+
+// 按截图做定式选点功能，只要第一步
+void GoBoardWidget::remember5(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res) {
+    if (DingShiBook == nullptr) {
+        qDebug() << "no DingShiBook";
+        return;
+    }
+    std::vector<std::vector<Piece>> seqList;
+    int color = 0;
+    if (mTryMode == true) {
+        color = mTryColor;
+    }
+    else {
+        color = getCurrentPlayer();
+    }
+    getEverySeq2(boarder, seqList, color);
+    int rotate = 0;
+    if (seqList.size() == 0) {
+        return;
+    }
+    for (size_t i = 0; i < seqList.size(); i++) {
+        auto pieceSeq = seqList[i];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        getNextOneLevelStep(pieceSeq, DingShiBook, res);
+    }
+    {
+        adjustColor(seqList);
+        std::vector<std::vector<Piece>> colorRes;
+        for (size_t i = 0; i < seqList.size(); i++) {
+            auto pieceSeq = seqList[i];
+            AdjustPosToLeftDown(pieceSeq, rotate);
+            getNextOneLevelStep(pieceSeq, DingShiBook, colorRes);
+        }
+        adjustColor(colorRes);
+        for (auto x : colorRes) {
+            res.push_back(x);
+        }
+    }
+    adjustResultOrigin(res, rotate);
+}
+
+// 按historyNode序列在定式书中搜索（另一种搜索方式，与图像搜索应让用户选择）
+void GoBoardWidget::remember3(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
+    Q_UNUSED(boarder)
+    if (DingShiBook == nullptr) {
+        qDebug() << "no DingShiBook";
+        return;
+    }
+    if (isOccupied(row, col)) {
+        qDebug() << "not black";
+        return;
+    }
+    std::vector<std::vector<Piece>> seqList;
+    std::vector<Piece> seq;
+    auto pNode = historyNode;
+    while (pNode != root && pNode != nullptr) {
+        seq.push_back(pNode->move);
+        pNode = pNode->parent.lock();
+    }
+    std::reverse(seq.begin(), seq.end());
+    std::cout << "seq: ";
+    for (auto x : seq) {
+        std::cout << showPiece(x).toStdString() + " ";
+    }
+    std::cout << std::endl;
+    std::cout << std::endl;
+    seqList.push_back(seq);
+    int rotate = 0;
+    if (seqList.size() == 0) {
+        return;
+    }
+    {
+        auto pieceSeq = seqList[0];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        std::cout << std::endl;
+        if (rotate == BOTTOMRIGHT) {
+            col = 18 - col;
+        }
+        else if (rotate == TOPLEFT) {
+            row = 18 - row;
+        }
+        else if (rotate == TOPRIGHT) {
+            row = 18 - row;
+            col = 18 - col;
+        }
+    }
+    for (size_t i = 0; i < seqList.size(); i++) {
+        auto pieceSeq = seqList[i];
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
+    }
+    {
+        adjustColor(seqList);
+        std::vector<std::vector<Piece>> colorRes;
+        for (size_t i = 0; i < seqList.size(); i++) {
+            auto pieceSeq = seqList[i];
+            AdjustPosToLeftDown(pieceSeq, rotate);
+            getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
+        }
+        adjustColor(colorRes);
+        for (auto x : colorRes) {
+            res.push_back(x);
+        }
+    }
+    adjustResultOrigin(res, rotate);
+    showNextNStep2(res);
+}
+
+// 按给定序列只获取一层选点
+void GoBoardWidget::remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res) {
+    if (DingShiBook == nullptr) {
+        qDebug() << "no DingShiBook";
+        return;
+    }
+    std::cout << "seqList: ";
+    for (auto x : seqList) {
+        std::cout << showPiece(x).toStdString() + " ";
+    }
+    std::cout << std::endl;
+    std::cout << std::endl;
+    int rotate = 0;
+
+    auto pieceSeq = seqList;
+    AdjustPosToLeftDown(pieceSeq, rotate);
+    getNextOneLevelStep(pieceSeq, DingShiBook, res);
+    {
+        adjustColor(seqList);
+        std::vector<std::vector<Piece>> colorRes;
+
+        auto pieceSeq = seqList;
+        AdjustPosToLeftDown(pieceSeq, rotate);
+        getNextOneLevelStep(pieceSeq, DingShiBook, colorRes);
+        adjustColor(colorRes);
+        for (auto x : colorRes) {
+            res.push_back(x);
+        }
+    }
+    adjustResultOrigin(res, rotate);
+}
+
+// 落子合法性检查：模拟落子后判断是否违反禁着（无气且未提子）和打劫规则
+bool GoBoardWidget::checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder) {
+    if (isOccupied(boarder, row, col)) {
+        return false;
+    }
+    auto newBoard = boarder;
+    newBoard[row][col].color = color;
+    int eatenNum = 0;
+    int safeBook[19][19];
+    for (int i = 0; i < 19; i++) {
+        for (int j = 0; j < 19; j++) {
+            safeBook[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        int xx = row + dx[i];
+        int yy = col + dy[i];
+        if (xx >= 0 && xx < 19 && yy >= 0 && yy < 19
+                && newBoard[xx][yy].color == !color) {
+            int num = getAceOfPoint(newBoard, xx, yy, newBoard[xx][yy].color);
+            if (num == 0) {
+                eatenNum += erasePiece(newBoard, xx, yy, safeBook);
+            }
+        }
+    }
+    int ace = getAceOfPoint(newBoard, row, col, color);
+    if (eatenNum == 1) {
+        bool ret = judgeJieZheng(newBoard);
+        if (!ret) {
+            qDebug() << "can not put because of JieZheng";
+            return false;
+        }
+    }
+    if (eatenNum != 0) {
+        boarder = newBoard;
+    }
+    else if (eatenNum == 0 && ace == 0) {
+        qDebug() << "禁止放入";
+        return false;
+    }
+    else if (ace < 0) {
+        qDebug() << "Fatial Error\n";
+        return false;
+    }
+    return true;
+}
+
+// 落子到SGF树节点：检查合法性、创建节点、更新树结构
+bool GoBoardWidget::putPiece(Piece piece) {
+    int row = piece.row;
+    int col = piece.col;
+    int color = piece.color;
+    if (!isValid(row, col)) {
+        return false;
+    }
+    qDebug() << showPiece(row, col, color);
+    if (historyNode != nullptr) {
+        for (auto n : historyNode->branches) {
+            if (n->move.row == row && n->move.col == col && n->move.color == color) {
+                jumptoPiece(n);
+                return false;
+            }
+        }
+    }
+    if (isOccupied(row, col)) {
+        return false;
+    }
+    if (checkAllowPut(row, col, color, board)) {
+        putPiece(row, col, color, board);
+        std::shared_ptr<SGFTreeNode> node = std::make_shared<SGFTreeNode>();
+        Piece piece;
+        piece.row = row; piece.col = col; piece.color = color;
+        node->move = piece;
+        bool isOtherBranch = false;
+        if (historyNode != nullptr) {
+            if (historyNode->branches.size() >= 1) {
+                isOtherBranch = true;
+            }
+            historyNode->branches.push_back(node);
+            node->parent = historyNode;
+        }
+        else if (historyNode == nullptr) {
+            root->branches.push_back(node);
+            node->parent = root;
+        }
+        setMoveNum(node, isOtherBranch);
+        showTreeItem(historyNode);
+        swapCurrentPlayer();
+        return true;
+    }
+    return false;
+}
+
+// 试下模式左键点击：落子并记录试下序列
+void GoBoardWidget::onLeftClickTry(QMouseEvent *event) {
+    int margin = 30;
+    int gridSize = (width() - 2 * margin) / 19;
+    int row = std::round((float)(event->y() - margin) / (float)gridSize);
+    int col = std::round((float)(event->x() - margin) / (float)gridSize);
+    if (!isValid(row, col)) {
+        return;
+    }
+    int color = currentPlayer == BLACK ? BLACK : WHITE;
+    qDebug() << showPiece(row, col, color);
+
+    if (!isValid(row, col)) {
+        return;
+    }
+    if (isOccupied(row, col)) {
+        return;
+    }
+    qDebug() << "putPiece " << showPiece(row, col, mTryColor);
+    putPieceTry(row, col, mTryColor);
+    if (seqIndex != -1 && seqIndex < (int)mTryModeSeq.size() - 1) {
+        mTryModeSeq.erase(mTryModeSeq.begin() + seqIndex + 1, mTryModeSeq.end());
+    }
+    mTryModeSeq.emplace_back(row, col, mTryColor);
+    seqIndex++;
+    while (!redoTryStack.empty()) {
+        redoTryStack.pop();
+    }
+    undoTryStack.push(board);
+    mTryMode = true;
+    swapCurrentPlayer();
+    repaint();
+}
+
+// 重做：前进到SGF树的第一个分支子节点
+void GoBoardWidget::redo() {
+    if (mTryMode == true) {
+        redoTry();
+        return;
+    }
+    if (root == nullptr) {
+        return;
+    }
+    if (historyNode == nullptr) {
+        historyNode = root;
+        board = historyNode->boardHistory;
+        setCurrentPlayer(BLACK);
+        qDebug() << "redo " << historyNode->moveNum << " board " << board.size();
+        repaint();
+        return;
+    }
+    if (historyNode->branches.size() == 0) {
+        qDebug() << "can not redo";
+        repaint();
+        return;
+    }
+    qDebug() << "before redo " << historyNode->moveNum;
+    historyNode = historyNode->branches[0];
+    board = historyNode->boardHistory;
+    swapCurrentPlayer();
+    qDebug() << "after redo " << historyNode->moveNum;
+    QTreeWidgetItem* item = treeItemMap[historyNode];
+    pieceTree->setCurrentItem(item);
+    repaint();
+}
+
+// 删除SGF树节点：递归删除所有子节点，更新父节点和当前状态
+bool GoBoardWidget::deleteSGFNode(std::shared_ptr<SGFTreeNode> node) {
+    if (node == nullptr) {
+        return false;
+    }
+    auto parent = node->parent.lock();
+    for (auto r = parent->branches.begin(); r != parent->branches.end(); r++) {
+        if (*r == node) {
+            parent->branches.erase(r);
+            for (auto son : node->branches) {
+                deleteSGFNode(son);
+            }
+            node->branches.clear();
+            auto *item = treeItemMap[node];
+            deleteSGFTreeItemGUI(item, node);
+            treeItemMap.erase(node);
+            break;
+        }
+    }
+    if (parent == nullptr || parent == root) {
+        historyNode = root;
+    }
+    else {
+        historyNode = parent;
+    }
+    board = historyNode->boardHistory;
+    if (historyNode->move.color == 2) {
+        setCurrentPlayer(BLACK);
+    }
+    else {
+        setCurrentPlayer(!historyNode->move.color);
+    }
+    printBoard();
+    node->parent.reset();
+    node.reset();
+    return true;
+}
+
+// 双活/死棋判定：有眼杀瞎、单眼对活棋、气差判定
+bool GoBoardWidget::isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult) {
+    Q_UNUSED(balanceResult)
+    if (filed->eyeSize == 0) {
+        bool flag = true;
+        for (auto r : filed->neighborFiled) {
+            if (!r->alived && r->eyeSize == 0) {
+                flag = false;
+            }
+        }
+        if (flag) {
+            loseResult.push_back(filed);
+            for (auto r : filed->neighborFiled) {
+                winResult.push_back(r);
+            }
+            return true;
+        }
+    }
+    if (filed->eyeSize == 1) {
+        bool flag = true;
+        for (auto r : filed->neighborFiled) {
+            if (!r->alived) {
+                flag = false;
+            }
+        }
+        if (flag) {
+            loseResult.push_back(filed);
+            return true;
+        }
+    }
+
+    int x = filed->row;
+    int y = filed->col;
+    int color = filed->color;
+    int ace = getAceOfPoint(boarder, x, y, color);
+    bool flag = true;
+    for (auto r : filed->neighborFiled) {
+        if (getAceOfPoint(boarder, r->row, r->col, r->color) - ace < 2) {
+            flag = false;
+        }
+    }
+    if (flag == true) {
+        loseResult.push_back(filed);
+        for (auto r : filed->neighborFiled) {
+            winResult.push_back(r);
+        }
+    }
+    return true;
+}
+
+// 获取棋块围起来的区域及其内部空白区域，建立Filed索引
+void GoBoardWidget::getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap) {
+    std::vector<std::vector<bool>> visited(HEIGHT, std::vector<bool>(WIDTH, false));
+    int territory[3] = {0};
+    auto filedLiberties = filed->pieceFiled;
+    for (auto piece : filedLiberties) {
+        int x = piece.first;
+        int y = piece.second;
+        std::stack<std::pair<int, int>> stack;
+        stack.push({x, y});
+        int color = board[x][y].color;
+        visited[x][y] = true;
+        std::vector<std::vector<bool>> otherVisited(HEIGHT, std::vector<bool>(WIDTH, false));
+        while (!stack.empty()) {
+            std::pair<int, int> pos = stack.top();
+            stack.pop();
+            for (int i = 0; i < 4; i++) {
+                int newX = pos.first + dx[i], newY = pos.second + dy[i];
+                if (isValid(newX, newY)) {
+                    if (visited[newX][newY] == true || otherVisited[newX][newY] == true) {
+                        continue;
+                    }
+                    if (board[newX][newY].color == color) {
+                        stack.push({newX, newY});
+                        visited[newX][newY] = true;
+                    } else if (board[newX][newY].color == 2) {
+                        territory[2]++;
+                        otherVisited[newX][newY] = true;
+                        floodFill(newX, newY, visited);
+                        std::shared_ptr<Filed> acefiled = std::make_shared<Filed>();
+                        acefiled->pieceFiled = filedLiberties;
+                        acefiled->row = newX;
+                        acefiled->col = newY;
+                        acefiled->color = 2;
+                        filed->aceFiled.push_back(acefiled);
+                        acefiled->roundFiled.push_back(filed);
+                        for (auto p : filedLiberties) {
+                            indexMap[p.first][p.second] = acefiled;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 空白区域连片flood fill：统计周围黑白棋子数量
+bool GoBoardWidget::floodFill5(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties) {
+    std::stack<std::pair<int, int>> stack;
+    stack.push({x, y});
+    int color = board[x][y].color;
+    if (color != 2) {
+        return false;
+    }
+    visited[x][y] = true;
+    bool isBordered = true;
+    std::vector<std::vector<bool>> Othervisited(HEIGHT, std::vector<bool>(WIDTH, false));
+    while (!stack.empty()) {
+        std::pair<int, int> pos = stack.top();
+        stack.pop();
+        liberties.insert({pos.first, pos.second});
+        for (int i = 0; i < 4; i++) {
+            int newX = pos.first + dx[i], newY = pos.second + dy[i];
+            if (isValid(newX, newY)) {
+                if (Othervisited[newX][newY] == true) {
+                    continue;
+                }
+                Othervisited[newX][newY] = true;
+                if (board[newX][newY].color == color && visited[newX][newY] == false) {
+                    stack.push({newX, newY});
+                    visited[newX][newY] = true;
+                }
+                if (board[newX][newY].color == 0) {
+                    territory[0]++;
+                } else if (board[newX][newY].color == 1) {
+                    territory[1]++;
+                } else if (board[newX][newY].color == 2) {
+                    territory[2]++;
+                }
+            }
+        }
+    }
+    return isBordered;
+}
+
+// BFS遍历对方棋块，统计被提取的棋子数量
+int GoBoardWidget::countCapturedStones2(int color) {
+    int captured = 0;
+    std::set<std::pair<int, int>> visited;
+    for (int i = 0; i < BOARDWIDTH; i++) {
+        for (int j = 0; j < BOARDWIDTH; j++) {
+            if (board[i][j].color != 2 && board[i][j].color != color && visited.find({i, j}) == visited.end()) {
+                if (i == 5 && j == 10) {
+                    qDebug() << "point";
+                }
+                int opponentColor = (color == 1) ? 0 : 1;
+                std::set<std::pair<int, int>> group;
+                std::set<std::pair<int, int>> liberties;
+                std::set<std::pair<int, int>> eyes;
+                bool isAlive = bfs(i, j, opponentColor, group, liberties, eyes);
+                for (const auto& p : group) {
+                    visited.insert(p);
+                }
+                if (!isAlive) {
+                    for (auto r : group) {
+                        eatenNowList.push_back(r);
+                    }
+                    captured += group.size();
+                }
+            }
+        }
+    }
+    return captured;
+}
+
+// 获取棋盘上所有棋子的所有合法排列顺序（用于定式匹配）
+void GoBoardWidget::getEverySeq2(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color) {
+    std::vector<Piece> pieceSeq;
+    int whiteCnt = 0;
+    int blackCnt = 0;
+    for (int i = 0; i < BOARDWIDTH; i++) {
+        for (int j = 0; j < BOARDWIDTH; j++) {
+            if (boarder[i][j].color != 2) {
+                pieceSeq.push_back(boarder[i][j]);
+                if (boarder[i][j].color == 0) {
+                    blackCnt++;
+                }
+                else if (boarder[i][j].color == 1) {
+                    whiteCnt++;
+                }
+            }
+        }
+    }
+    printBoard2(boarder);
+    qDebug() << pieceSeq[0].row << " " << pieceSeq[0].col;
+    qDebug() << showPiece(pieceSeq[0]);
+    int moreColor = BLACK;
+    int n = 0;
+    std::set<int> st;
+    std::vector<Piece> seq;
+    if (blackCnt > whiteCnt + 1) {
+        moreColor = 0;
+        getSeq2(pieceSeq, n, pieceSeqList, seq, !color, st);
+        reverseList(pieceSeqList);
+        qDebug() << (moreColor == BLACK ? " black more " : " white more ");
+    }
+    else if (whiteCnt > blackCnt + 1) {
+        moreColor = 1;
+        getSeq2(pieceSeq, n, pieceSeqList, seq, !color, st);
+        reverseList(pieceSeqList);
+        qDebug() << (moreColor == WHITE ? " white more " : " black more ");
+    }
+    else {
+        moreColor = 2;
+        color = pieceSeq.size() % 2 == 0? color : !color;
+        getSeq(pieceSeq, n, pieceSeqList, seq, color, st);
+    }
+    for (auto r : pieceSeqList) {
+        std::cout << "seq: ";
+        for (auto x : r) {
+            std::cout << showPiece(x).toStdString() + " ";
+        }
+        std::cout << std::endl;
+    }
+    std::cout << std::endl;
+}
+
+// 守角定式排列：允许一方先手多下（最多多2子），递归生成所有合法顺序
+void GoBoardWidget::getSeq2(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st) {
+    if (index == (int)pieceSeq.size() && cur.size() == pieceSeq.size()) {
+        res.push_back(cur);
+        return;
+    }
+    bool flag = false;
+    for (size_t i = 0; i < pieceSeq.size(); i++) {
+        if (pieceSeq[i].color == curColor && !st.count(i)) {
+            st.insert(i);
+            cur.push_back(pieceSeq[i]);
+            getSeq2(pieceSeq, index + 1, res, cur, (int)(!curColor), st);
+            cur.pop_back();
+            st.erase(i);
+            flag = true;
+        }
+    }
+    if (!flag && pieceSeq.size() - cur.size() > 0) {
+        if (pieceSeq.size() - cur.size() > 2) {
+            qDebug() << "Not Allow So Much Same Color First Step";
+            res.clear();
+            return;
+        }
+        for (size_t i = 0; i < pieceSeq.size(); i++) {
+            if (!st.count(i)) {
+                st.insert(i);
+                cur.push_back(pieceSeq[i]);
+                getSeq2(pieceSeq, index + 1, res, cur, (int)(curColor), st);
+                cur.pop_back();
+                st.erase(i);
+                flag = true;
+            }
+        }
+    }
+}

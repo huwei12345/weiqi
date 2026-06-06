@@ -628,57 +628,7 @@ protected:
         return eaten;
     }
 
-    bool checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder) {
-        if (isOccupied(boarder, row, col)) {
-            return false;
-        }
-        auto newBoard = boarder;
-        newBoard[row][col].color = color;
-        //开始吃子
-        int eatenNum = 0;
-        int safeBook[19][19];
-        for (int i = 0; i < 19; i++) {
-            for (int j = 0; j < 19; j++) {
-                safeBook[i][j] = 0;
-            }
-        }
-        //如果上下左右有没气的棋
-        for (int i = 0; i < 4; i++) {
-            int xx = row + dx[i];
-            int yy = col + dy[i];
-            if (xx >= 0 && xx < 19 && yy >= 0 && yy < 19
-                    && newBoard[xx][yy].color == !color) {
-                int num = getAceOfPoint(newBoard, xx, yy, newBoard[xx][yy].color);
-                if (num == 0) {
-                    //删掉这一片
-                    eatenNum += erasePiece(newBoard, xx, yy, safeBook);
-                }
-            }
-        }
-        int ace = getAceOfPoint(newBoard, row, col, color);
-        if (eatenNum == 1) {
-            //判断打劫
-            bool ret = judgeJieZheng(newBoard);
-            if (!ret) {
-                //不可提劫
-                qDebug() << "can not put because of JieZheng";
-                return false;
-            }
-        }
-        if (eatenNum != 0) {
-            boarder = newBoard;
-        }
-        else if (eatenNum == 0 && ace == 0) {
-            //不能添加
-            qDebug() << "禁止放入";
-            return false;
-        }
-        else if (ace < 0) {
-            qDebug() << "Fatial Error\n";
-            return false;
-        }
-        return true;
-    }
+    bool checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder);
 
     bool putPiece(std::shared_ptr<SGFTreeNode>& node, int OtherBranchPut, std::vector<std::vector<Piece>>& boarder) {
         int row = node->move.row;
@@ -905,88 +855,9 @@ protected:
         }
     }
 
-    void onLeftClickTry(QMouseEvent *event) {
-        int margin = 30;
-        int gridSize = (width() - 2 * margin) / 19;
-        int row = std::round((float)(event->y() - margin) / (float)gridSize);
-        int col = std::round((float)(event->x() - margin) / (float)gridSize);
-        if (!isValid(row, col)) {
-            return;
-        }
-        int color = currentPlayer == BLACK ? BLACK : WHITE;
-        qDebug() << showPiece(row, col, color);
+    void onLeftClickTry(QMouseEvent *event);
 
-        if (!isValid(row, col)) {
-            return;
-        }
-        // 检查该位置是否已经有棋子
-        if (isOccupied(row, col)) {
-            return; // 如果该位置已被占据，则不放置棋子
-        }
-        qDebug() << "putPiece " << showPiece(row, col, mTryColor);
-        //TOSEE:此处putPiece应该符合吃子规则和填子规则。
-        putPieceTry(row, col, mTryColor);
-        if (seqIndex != -1 && seqIndex < (int)mTryModeSeq.size() - 1) {
-            mTryModeSeq.erase(mTryModeSeq.begin() + seqIndex + 1, mTryModeSeq.end());
-        }
-        mTryModeSeq.emplace_back(row, col, mTryColor);
-        seqIndex++;
-        while (!redoTryStack.empty()) {
-            redoTryStack.pop();
-        }
-        undoTryStack.push(board);
-        mTryMode = true;
-        swapCurrentPlayer();
-        repaint();
-    }
-
-    bool putPiece(Piece piece) {
-        int row = piece.row;
-        int col = piece.col;
-        int color = piece.color;
-        if (!isValid(row, col)) {
-            return false;
-        }
-        qDebug() << showPiece(row, col, color);
-        //检查分支上已经有这个子了，就不用再放了，移动一下状态就行了。
-        if (historyNode != nullptr) {
-            for (auto n : historyNode->branches) {
-                if (n->move.row == row && n->move.col == col && n->move.color == color) {
-                    jumptoPiece(n);
-                    return false;
-                }
-            }
-        }
-        // 检查该位置是否已经有棋子
-        if (isOccupied(row, col)) {
-            return false; // 如果该位置已被占据，则不放置棋子
-        }
-        // 交替放置棋子
-        if (checkAllowPut(row, col, color, board)) {
-            putPiece(row, col, color, board);
-            std::shared_ptr<SGFTreeNode> node = std::make_shared<SGFTreeNode>();
-            Piece piece;
-            piece.row = row; piece.col = col; piece.color = color;
-            node->move = piece;
-            bool isOtherBranch = false;
-            if (historyNode != nullptr) {
-                if (historyNode->branches.size() >= 1) {
-                    isOtherBranch = true;
-                }
-                historyNode->branches.push_back(node);
-                node->parent = historyNode;
-            }
-            else if (historyNode == nullptr) {
-                root->branches.push_back(node);
-                node->parent = root;
-            }
-            setMoveNum(node, isOtherBranch);
-            showTreeItem(historyNode);
-            swapCurrentPlayer();
-            return true;
-        }
-        return false;
-    }
+    bool putPiece(Piece piece);
 
     bool onLeftClick(QMouseEvent *event) {
         if (mTryMode == true) {
@@ -1169,38 +1040,7 @@ public:
 
     // 重做撤销的操作
     //未考虑分支变化，只考虑主变化
-    void redo() {
-        if (mTryMode == true) {
-            redoTry();
-            return;
-        }
-        if (root == nullptr) {
-            return;
-        }
-        if (historyNode == nullptr) {
-            //空棋盘
-            historyNode = root;
-            board = historyNode->boardHistory;
-            setCurrentPlayer(BLACK);
-            qDebug() << "redo " << historyNode->moveNum << " board " << board.size();
-            repaint();
-            return;
-        }
-        if (historyNode->branches.size() == 0) {
-            //终局不动
-            qDebug() << "can not redo";
-            repaint();
-            return;
-        }
-        qDebug() << "before redo " << historyNode->moveNum;
-        historyNode = historyNode->branches[0];
-        board = historyNode->boardHistory;
-        swapCurrentPlayer();
-        qDebug() << "after redo " << historyNode->moveNum;
-        QTreeWidgetItem* item = treeItemMap[historyNode];
-        pieceTree->setCurrentItem(item);
-        repaint();
-    }
+    void redo();
 
 
     void undoTry() {
@@ -1366,114 +1206,12 @@ public:
     void getGameResult();
 
     //result存储哪些棋块赢了，哪块棋输了
-    bool isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult) {
-        Q_UNUSED(balanceResult)
-        //有眼杀瞎
-        if (filed->eyeSize == 0) {
-            bool flag = true;
-            for (auto r : filed->neighborFiled) {
-                //周围有不活且没眼的棋，说明要对杀或双活
-                if (!r->alived && r->eyeSize == 0) {
-                    flag = false;
-                }
-            }
-            if (flag) {
-                loseResult.push_back(filed);
-                for (auto r : filed->neighborFiled) {
-                    winResult.push_back(r);
-                }
-                return true;
-            }
-            else {
-                //TODO:判定双活或者对杀，终局基本上是双活
-                //judgeShuanghuo(filed);
-            }
-        }
-        //活棋对有眼，且有眼的一方做不出第二只眼，这里不判断是否做出来了，因为已经点终局判定了，所以当死棋处理
-        //如果对方不服，可以继续对弈，作出第二只眼。
-        if (filed->eyeSize == 1) {
-            bool flag = true;
-            for (auto r : filed->neighborFiled) {
-                if (!r->alived) {
-                    flag = false;
-                }
-            }
-            if (flag) {
-                loseResult.push_back(filed);
-                return true;
-            }
-        }
-
-        int x = filed->row;
-        int y = filed->col;
-        int color = filed->color;
-        int ace = getAceOfPoint(boarder, x, y, color);
-        //0气删掉
-        bool flag = true;
-        for (auto r : filed->neighborFiled) {
-            if (getAceOfPoint(boarder, r->row, r->col, r->color) - ace < 2) {
-                flag = false;
-            }
-        }
-        if (flag == true) {
-            loseResult.push_back(filed);
-            for (auto r : filed->neighborFiled) {
-                winResult.push_back(r);
-            }
-        }
-        return true;
-    }
+    bool isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult);
 
     //获取这块棋围起来的区域，以及它本身。
     //由于已经终局，不考虑单官，所有的空要么是双活，要么必然属于一方
     //但是死子也是一个片，死子调用这个函数会把所有的空也获取到的，这时候还是要判断是否是死子，或者就用之前的比子法。
-    void getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap) {
-        std::vector<std::vector<bool>> visited(HEIGHT, std::vector<bool>(WIDTH, false));
-        int territory[3] = {0};
-        auto filedLiberties = filed->pieceFiled;
-        for (auto piece : filedLiberties) {
-            int x = piece.first;
-            int y = piece.second;
-            //还应该把空周围的反颜色的子也算在里面。 当然这可能存在双活的情况。（这种情况，可以对这个子对应的区域和filedLiberties进行分析是否是双活）
-            std::stack<std::pair<int, int>> stack;
-            stack.push({x, y});
-            int color = board[x][y].color;
-            visited[x][y] = true;
-            //空不应对多个区域只判断一次，因为有双活，但在一个区域时应当只判断一次
-            std::vector<std::vector<bool>> otherVisited(HEIGHT, std::vector<bool>(WIDTH, false));
-            //bool isBordered = true;  // 检查该区域是否被边界围住
-            while (!stack.empty()) {
-                std::pair<int, int> pos = stack.top();
-                stack.pop();
-                for (int i = 0; i < 4; i++) {
-                    int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                    if (isValid(newX, newY)) {
-                        if (visited[newX][newY] == true || otherVisited[newX][newY] == true) {
-                            continue;
-                        }
-                        if (board[newX][newY].color == color) {
-                            stack.push({newX, newY});
-                            visited[newX][newY] = true;
-                        } else if (board[newX][newY].color == 2) {
-                            territory[2]++;
-                            otherVisited[newX][newY] = true;
-                            floodFill(newX, newY, visited);
-                            std::shared_ptr<Filed> acefiled = std::make_shared<Filed>();
-                            acefiled->pieceFiled = filedLiberties;
-                            acefiled->row = newX;
-                            acefiled->col = newY;
-                            acefiled->color = 2;
-                            filed->aceFiled.push_back(acefiled);//属于这块的气
-                            acefiled->roundFiled.push_back(filed);
-                            for (auto p : filedLiberties) {
-                                indexMap[p.first][p.second] = acefiled;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    void getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap);
 
     bool getBelongFiled(const std::set<std::pair<int, int>> &filedLiberties, std::vector<Filed> filedList, int& index) {
         //如果这些气和某些区域相邻，那么判断这个气是否某个区域的眼。
@@ -1616,86 +1354,14 @@ public:
     bool floodFill4(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties);
 
     //对空白进行连片
-    bool floodFill5(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties) {
-        std::stack<std::pair<int, int>> stack;
-        stack.push({x, y});
-        int color = board[x][y].color;
-        if (color != 2) {
-            return false;
-        }
-        visited[x][y] = true;
-        bool isBordered = true;  // 检查该区域是否被边界围住
-        std::vector<std::vector<bool>> Othervisited(HEIGHT, std::vector<bool>(WIDTH, false));
-        while (!stack.empty()) {
-            std::pair<int, int> pos = stack.top();
-            stack.pop();
-            liberties.insert({pos.first, pos.second});
-            for (int i = 0; i < 4; i++) {
-                int newX = pos.first + dx[i], newY = pos.second + dy[i];
-                if (isValid(newX, newY)) {
-                    if (Othervisited[newX][newY] == true) {
-                        continue;
-                    }
-                    Othervisited[newX][newY] = true;
-                    if (board[newX][newY].color == color && visited[newX][newY] == false) {
-                        stack.push({newX, newY});
-                        visited[newX][newY] = true;
-                    }
-                    if (board[newX][newY].color == 0) {
-                        territory[0]++;
-                    } else if (board[newX][newY].color == 1) {
-                        territory[1]++;
-                    } else if (board[newX][newY].color == 2) {
-                        territory[2]++;
-                    }
-                }
-            }
-        }
-        return isBordered;
-    }
+    bool floodFill5(int x, int y, std::vector<std::vector<bool>>& visited, int territory[3], std::set<std::pair<int, int>>& liberties);
 
 
     //对这一点进行连片
     std::shared_ptr<Filed> floodFill7(std::vector<std::vector<Piece>> & boarder, int x, int y);
 
     // 计算被提取的棋子数量
-    int countCapturedStones2(int color) {
-        int captured = 0;
-        // 用于记录已经遍历过的棋子
-        std::set<std::pair<int, int>> visited;
-
-        // 检查棋盘上的每一个点
-        for (int i = 0; i < BOARDWIDTH; i++) {
-            for (int j = 0; j < BOARDWIDTH; j++) {
-                if (board[i][j].color != 2 && board[i][j].color != color && visited.find({i, j}) == visited.end()) {
-                    if (i == 5 && j == 10) {
-                        qDebug() << "point";
-                    }
-                    // 如果是对方的棋子并且未被访问过
-                    int opponentColor = (color == 1) ? 0 : 1; // 对方棋子
-                    std::set<std::pair<int, int>> group;
-                    std::set<std::pair<int, int>> liberties;
-                    std::set<std::pair<int, int>> eyes;
-
-                    bool isAlive = bfs(i, j, opponentColor, group, liberties, eyes); // 使用BFS或DFS遍历对方的棋块
-
-                    // 标记这些棋子已经被遍历
-                    for (const auto& p : group) {
-                        visited.insert(p);
-                    }
-
-                    // 如果该棋块没有气，说明它被提取
-                    if (!isAlive) {
-                        for (auto r : group) {
-                            eatenNowList.push_back(r);
-                        }
-                        captured += group.size(); // 这些棋子都被提取
-                    }
-                }
-            }
-        }
-        return captured;
-    }
+    int countCapturedStones2(int color);
 
 public:
     //形式判断
@@ -1829,43 +1495,7 @@ public:
         return true;
     }
 
-    bool deleteSGFNode(std::shared_ptr<SGFTreeNode> node) {
-        if (node == nullptr) {
-            return false;
-        }
-        auto parent = node->parent.lock();
-        for (auto r = parent->branches.begin(); r != parent->branches.end(); r++) {
-            if (*r == node) {
-                //删的是一个非主分支，直接删就行
-                parent->branches.erase(r);
-                for (auto son : node->branches) {
-                    deleteSGFNode(son);
-                }
-                node->branches.clear();
-                auto *item = treeItemMap[node];
-                deleteSGFTreeItemGUI(item, node);
-                treeItemMap.erase(node);
-                break;
-            }
-        }
-        if (parent == nullptr || parent == root) {
-            historyNode = root;
-        }
-        else {
-            historyNode = parent;
-        }
-        board = historyNode->boardHistory;
-        if (historyNode->move.color == 2) {
-            setCurrentPlayer(BLACK);
-        }
-        else {
-            setCurrentPlayer(!historyNode->move.color);
-        }
-        printBoard();
-        node->parent.reset();
-        node.reset();
-        return true;
-    }
+    bool deleteSGFNode(std::shared_ptr<SGFTreeNode> node);
 
 
 public:
@@ -2024,101 +1654,14 @@ public:
     //方式2 不允许一方多余另一方4子。最多三子，降低复杂度
     //不影响定式添加，只影响定式搜索。
     //另外最好搜索局面不要超过12手  12! / 2 ? 接近int上限
-    void getEverySeq2(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color) {
-        std::vector<Piece> pieceSeq;
-        int whiteCnt = 0;
-        int blackCnt = 0;
-        for (int i = 0; i < BOARDWIDTH; i++) {
-            for (int j = 0; j < BOARDWIDTH; j++) {
-                if (boarder[i][j].color != 2) {
-                    pieceSeq.push_back(boarder[i][j]);
-                    if (boarder[i][j].color == 0) {
-                        blackCnt++;
-                    }
-                    else if (boarder[i][j].color == 1) {
-                        whiteCnt++;
-                    }
-                }
-            }
-        }
-        printBoard2(boarder);
-        qDebug() << pieceSeq[0].row << " " << pieceSeq[0].col;
-        qDebug() << showPiece(pieceSeq[0]);
-        //推断当前颜色 所有子回退后，定式的第一子是黑还是白，守角定式？规定前边的0-2手铺垫必须是同色
-        //最好不要推第一手颜色，而根据当前手，往上一直推，推到剩余子为一个颜色
-        int moreColor = BLACK;
-        int n = 0;
-        std::set<int> st;
-        std::vector<Piece> seq;
-        if (blackCnt > whiteCnt + 1) {
-            moreColor = 0;
-            getSeq2(pieceSeq, n, pieceSeqList, seq, !color, st);
-            reverseList(pieceSeqList);
-            qDebug() << (moreColor == BLACK ? " black more " : " white more ");
-        }
-        else if (whiteCnt > blackCnt + 1) {
-            moreColor = 1;
-            getSeq2(pieceSeq, n, pieceSeqList, seq, !color, st);
-            reverseList(pieceSeqList);
-            qDebug() << (moreColor == WHITE ? " white more " : " black more ");
-        }
-        else {
-            moreColor = 2;//不多
-            //保持原逻辑
-            color = pieceSeq.size() % 2 == 0? color : !color;
-            getSeq(pieceSeq, n, pieceSeqList, seq, color, st);
-        }
-        //调试打印， 卡慢，即使不开打印，也最好不要超过11步
-        for (auto r : pieceSeqList) {
-            std::cout << "seq: ";
-            for (auto x : r) {
-                std::cout << showPiece(x).toStdString() + " ";
-            }
-            std::cout << std::endl;
-        }
-        std::cout << std::endl;
-    }
+    void getEverySeq2(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color);
     void reverseList(std::vector<std::vector<Piece>>& pieceSeqList) {
         for (auto &seq : pieceSeqList) {
             std::reverse(seq.begin(), seq.end());
         }
     }
 
-    void getSeq2(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st) {
-        if (index == (int)pieceSeq.size() && cur.size() == pieceSeq.size()) {
-            res.push_back(cur);
-            return;
-        }
-        bool flag = false;
-        for (size_t i = 0; i < pieceSeq.size(); i++) {
-            if (pieceSeq[i].color == curColor && !st.count(i)) {
-                st.insert(i);
-                cur.push_back(pieceSeq[i]);
-                getSeq2(pieceSeq, index + 1, res, cur, (int)(!curColor), st);
-                cur.pop_back();
-                st.erase(i);
-                flag = true;
-            }
-        }
-        if (!flag && pieceSeq.size() - cur.size() > 0) {
-            //余下几子，与当前需要的颜色不同，说明此子与上一子颜色相同，这样的子最多允许2个
-            if (pieceSeq.size() - cur.size() > 2) {
-                qDebug() << "Not Allow So Much Same Color First Step";
-                res.clear();
-                return;
-            }
-            for (size_t i = 0; i < pieceSeq.size(); i++) {
-                if (!st.count(i)) {
-                    st.insert(i);
-                    cur.push_back(pieceSeq[i]);
-                    getSeq2(pieceSeq, index + 1, res, cur, (int)(curColor), st);
-                    cur.pop_back();
-                    st.erase(i);
-                    flag = true;
-                }
-            }
-        }
-    }
+    void getSeq2(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
 
 
     void remember(int row, int col, std::vector<std::vector<Piece>>& ans) {
@@ -2127,279 +1670,22 @@ public:
 
     //无法处理打劫问题，只能根据当前盘面与当前落子点和颜色推断如何下（依据是定式库）。
     //最好做多个小图显示，或者将第一手以虚子显示。然后逐渐补齐。
-    void remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
-        if (DingShiBook == nullptr) {
-            qDebug() << "no DingShiBook";
-            return;
-        }
-        if (isOccupied(row, col)) {
-            qDebug() << "not black";
-            return; // 如果该位置已被占据，则不放置棋子
-        }
-        std::vector<std::vector<Piece>> seqList;
-        getEverySeq2(boarder, seqList, color);
-        int rotate = 0;
-        if (seqList.size() == 0) {
-            return;
-        }
-        {
-            //调整row col
-            auto pieceSeq = seqList[0];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            std::cout << std::endl;
-            if (rotate == BOTTOMRIGHT) {
-                col = 18 - col;
-            }
-            else if (rotate == TOPLEFT) {
-                row = 18 - row;
-            }
-            else if (rotate == TOPRIGHT) {
-                row = 18 - row;
-                col = 18 - col;
-            }
-        }
-        for (size_t i = 0; i < seqList.size(); i++) {
-            auto pieceSeq = seqList[i];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            //这种方式还有利于将错误棋局导向正确棋局
-            getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
-        }
-        {
-            //冗余代码，可以重构
-            //反转颜色再搜一遍
-            adjustColor(seqList);
-            //row col已经调整过了
-            std::vector<std::vector<Piece>> colorRes;
-            for (size_t i = 0; i < seqList.size(); i++) {
-                auto pieceSeq = seqList[i];
-                AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-                //这种方式还有利于将错误棋局导向正确棋局
-                getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
-            }
-            adjustColor(colorRes);
-            for (auto x : colorRes) {
-                res.push_back(x);
-            }
-        }
-        adjustResultOrigin(res, rotate);//逆操作将结果调回原位
-        showNextNStep2(res);
-    }
+    void remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
 
 
     //同remember，但只获取结果，不进行显示
-    void remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
-        if (DingShiBook == nullptr) {
-            qDebug() << "no DingShiBook";
-            return;
-        }
-        if (isOccupied(row, col)) {
-            qDebug() << "not black";
-            return; // 如果该位置已被占据，则不放置棋子
-        }
-        std::vector<std::vector<Piece>> seqList;
-        getEverySeq2(boarder, seqList, color);
-        int rotate = 0;
-        if (seqList.size() == 0) {
-            return;
-        }
-        {
-            //调整row col
-            auto pieceSeq = seqList[0];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            std::cout << std::endl;
-            if (rotate == BOTTOMRIGHT) {
-                col = 18 - col;
-            }
-            else if (rotate == TOPLEFT) {
-                row = 18 - row;
-            }
-            else if (rotate == TOPRIGHT) {
-                row = 18 - row;
-                col = 18 - col;
-            }
-        }
-        for (size_t i = 0; i < seqList.size(); i++) {
-            auto pieceSeq = seqList[i];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            //这种方式还有利于将错误棋局导向正确棋局
-            getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
-        }
-        {
-            //冗余代码，可以重构
-            //反转颜色再搜一遍
-            adjustColor(seqList);
-            //row col已经调整过了
-            std::vector<std::vector<Piece>> colorRes;
-            for (size_t i = 0; i < seqList.size(); i++) {
-                auto pieceSeq = seqList[i];
-                AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-                //这种方式还有利于将错误棋局导向正确棋局
-                getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
-            }
-            adjustColor(colorRes);
-            for (auto x : colorRes) {
-                res.push_back(x);
-            }
-        }
-        adjustResultOrigin(res, rotate);//逆操作将结果调回原位
-    }
+    void remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
 
 
     //按截图做定式选点功能，只要第一步
-    void remember5(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res) {
-        if (DingShiBook == nullptr) {
-            qDebug() << "no DingShiBook";
-            return;
-        }
-        std::vector<std::vector<Piece>> seqList;
-        int color = 0;
-        if (mTryMode == true) {
-            color = mTryColor;
-        }
-        else {
-            color = getCurrentPlayer();
-        }
-        getEverySeq2(boarder, seqList, color);
-        int rotate = 0;
-        if (seqList.size() == 0) {
-            return;
-        }
-        for (size_t i = 0; i < seqList.size(); i++) {
-            auto pieceSeq = seqList[i];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            //这种方式还有利于将错误棋局导向正确棋局
-            getNextOneLevelStep(pieceSeq, DingShiBook, res);
-        }
-        {
-            //冗余代码，可以重构
-            //反转颜色再搜一遍
-            adjustColor(seqList);
-            //row col已经调整过了
-            std::vector<std::vector<Piece>> colorRes;
-            for (size_t i = 0; i < seqList.size(); i++) {
-                auto pieceSeq = seqList[i];
-                AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-                //这种方式还有利于将错误棋局导向正确棋局
-                getNextOneLevelStep(pieceSeq, DingShiBook, colorRes);
-            }
-            adjustColor(colorRes);
-            for (auto x : colorRes) {
-                res.push_back(x);
-            }
-        }
-        adjustResultOrigin(res, rotate);//逆操作将结果调回原位
-    }
+    void remember5(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res);
 
     //按historyNode到root这一段，加上当前的[row, col color]为前缀，在定式书中搜索，另一种需要，与图像搜索应让用户进行选择
-    void remember3(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
-        Q_UNUSED(boarder)
-        if (DingShiBook == nullptr) {
-            qDebug() << "no DingShiBook";
-            return;
-        }
-        if (isOccupied(row, col)) {
-            qDebug() << "not black";
-            return; // 如果该位置已被占据，则不放置棋子
-        }
-        std::vector<std::vector<Piece>> seqList;
-        std::vector<Piece> seq;
-        auto pNode = historyNode;
-        while (pNode != root && pNode != nullptr) {
-            seq.push_back(pNode->move);
-            pNode = pNode->parent.lock();
-        }
-        std::reverse(seq.begin(), seq.end());
-        std::cout << "seq: ";
-        for (auto x : seq) {
-            std::cout << showPiece(x).toStdString() + " ";
-        }
-        std::cout << std::endl;
-        std::cout << std::endl;
-        seqList.push_back(seq);
-        int rotate = 0;
-        if (seqList.size() == 0) {
-            return;
-        }
-        {
-            //调整row col
-            auto pieceSeq = seqList[0];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            std::cout << std::endl;
-            if (rotate == BOTTOMRIGHT) {
-                col = 18 - col;
-            }
-            else if (rotate == TOPLEFT) {
-                row = 18 - row;
-            }
-            else if (rotate == TOPRIGHT) {
-                row = 18 - row;
-                col = 18 - col;
-            }
-        }
-        for (size_t i = 0; i < seqList.size(); i++) {
-            auto pieceSeq = seqList[i];
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            //这种方式还有利于将错误棋局导向正确棋局
-            getNextStep(pieceSeq, DingShiBook, row, col, color, stepN, res);
-        }
-        {
-            //冗余代码，可以重构
-            //反转颜色再搜一遍
-            adjustColor(seqList);
-            //row col已经调整过了
-            std::vector<std::vector<Piece>> colorRes;
-            for (size_t i = 0; i < seqList.size(); i++) {
-                auto pieceSeq = seqList[i];
-                AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-                //这种方式还有利于将错误棋局导向正确棋局
-                getNextStep(pieceSeq, DingShiBook, row, col, !color, stepN, colorRes);
-            }
-            adjustColor(colorRes);
-            for (auto x : colorRes) {
-                res.push_back(x);
-            }
-        }
-        adjustResultOrigin(res, rotate);//逆操作将结果调回原位
-        showNextNStep2(res);
-    }
+    void remember3(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
 
 
     //按说不用按historyNode序列也可以获取选点，只获取一层选点
-    void remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res) {
-        if (DingShiBook == nullptr) {
-            qDebug() << "no DingShiBook";
-            return;
-        }
-        std::cout << "seqList: ";
-        for (auto x : seqList) {
-            std::cout << showPiece(x).toStdString() + " ";
-        }
-        std::cout << std::endl;
-        std::cout << std::endl;
-        int rotate = 0;
-
-        auto pieceSeq = seqList;
-        AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-        //这种方式还有利于将错误棋局导向正确棋局
-        getNextOneLevelStep(pieceSeq, DingShiBook, res);
-        {
-            //冗余代码，可以重构
-            //反转颜色再搜一遍
-            adjustColor(seqList);
-            //row col已经调整过了
-            std::vector<std::vector<Piece>> colorRes;
-
-            auto pieceSeq = seqList;
-            AdjustPosToLeftDown(pieceSeq, rotate);//for中的每次rotate一定相同
-            //这种方式还有利于将错误棋局导向正确棋局，比如某人是除了定式外的一招，但按图走，可能还原定式
-            getNextOneLevelStep(pieceSeq, DingShiBook, colorRes);
-            adjustColor(colorRes);
-            for (auto x : colorRes) {
-                res.push_back(x);
-            }
-        }
-        adjustResultOrigin(res, rotate);//逆操作将结果调回原位
-    }
+    void remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res);
 
     //目前是按historyNode做的，也可以按截图内容做
     void showXuanDian() {
