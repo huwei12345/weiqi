@@ -596,7 +596,7 @@
         <widget class="QWidget" name="rightPanel" native="true">
          <layout class="QVBoxLayout" name="rightPanelLayout">
           <property name="spacing">
-           <number>2</number>
+           <number>0</number>
           </property>
           <property name="leftMargin">
            <number>0</number>
@@ -611,36 +611,72 @@
            <number>0</number>
           </property>
           <item>
-           <widget class="QTreeWidget" name="pieceTree">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-              <horstretch>0</horstretch>
-              <verstretch>3</verstretch>
-             </sizepolicy>
-            </property>
-            <column>
-             <property name="text">
-              <string>point</string>
-             </property>
-            </column>
-            <column>
-             <property name="text">
-              <string>moveNum</string>
-             </property>
-            </column>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPlainTextEdit" name="plainTextEdit">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-              <horstretch>0</horstretch>
-              <verstretch>1</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="placeholderText">
-             <string>备注...</string>
-            </property>
+           <widget class="QTabWidget" name="rightTabWidget">
+            <widget class="QWidget" name="treeTab">
+             <attribute name="title">
+              <string>棋谱</string>
+             </attribute>
+             <layout class="QVBoxLayout" name="treeTabLayout">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>4</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QTreeWidget" name="pieceTree">
+                <column>
+                 <property name="text">
+                  <string>落子</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>手数</string>
+                 </property>
+                </column>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="notesTab">
+             <attribute name="title">
+              <string>备注</string>
+             </attribute>
+             <layout class="QVBoxLayout" name="notesTabLayout">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>4</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPlainTextEdit" name="plainTextEdit">
+                <property name="placeholderText">
+                 <string>在此记录棋局备注...</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
            </widget>
           </item>
          </layout>

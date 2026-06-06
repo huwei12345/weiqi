@@ -40,8 +40,9 @@ MainWindow::MainWindow(QWidget *parent)
     gameSplitter->addWidget(ui->panWidget);
     gameSplitter->addWidget(ui->rightPanel);
     gameSplitter->setStretchFactor(0, 1);
-    gameSplitter->setStretchFactor(1, 3);
+    gameSplitter->setStretchFactor(1, 4);
     gameSplitter->setStretchFactor(2, 1);
+    gameSplitter->setSizes({180, 640, 180});
     // 替换 gameWidget 的旧布局
     QLayout *oldLayout = ui->gameWidget->layout();
     if (oldLayout) {
