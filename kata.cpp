@@ -208,7 +208,7 @@ void Kata::getAIPiece(Piece nowPiece, int color) {
 }
 
 bool Kata::isValid(Piece piece) {
-    if (piece.row >= 0 && piece.col <= 18 && piece.col >= 0 && piece.col <= 18 && piece.color <= 2 && piece.color >= 0) {
+    if (piece.row >= 0 && piece.row <= 18 && piece.col >= 0 && piece.col <= 18 && piece.color <= 2 && piece.color >= 0) {
         return true;
     }
     return false;
