@@ -853,7 +853,7 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
 
     // 清理旧图表
     if (m_winRateGraph != nullptr) {
-        ui->analysisStatsPanel->layout()->removeWidget(m_winRateGraph);
+        ui->chartContainer->layout()->removeWidget(m_winRateGraph);
         delete m_winRateGraph;
         m_winRateGraph = nullptr;
     }
@@ -896,7 +896,7 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
     m_winRateGraph->setRenderHint(QPainter::Antialiasing);
     m_winRateGraph->series1 = series1;
     m_winRateGraph->series2 = series2;
-    auto layout = ui->analysisStatsPanel->layout();
+    auto layout = ui->chartContainer->layout();
     layout->addWidget(m_winRateGraph);
     ui->analyzePanel->show();
 }

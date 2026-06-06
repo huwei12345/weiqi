@@ -520,63 +520,91 @@
            <widget class="WinRateBar" name="rateBar" native="true"/>
           </item>
           <item>
+           <widget class="QFrame" name="separator1">
+            <property name="frameShape">
+             <enum>QFrame::HLine</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Sunken</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QWidget" name="analysisStatsPanel" native="true">
-            <layout class="QGridLayout" name="gridLayout_2">
-             <item row="2" column="0">
+            <layout class="QFormLayout" name="formLayout_stats">
+             <item row="0" column="0">
               <widget class="QLabel" name="winrateTitleLabel">
                <property name="text">
                 <string>胜率</string>
                </property>
               </widget>
              </item>
-             <item row="3" column="0">
-              <widget class="QLabel" name="territoryTitleLabel">
-               <property name="text">
-                <string>目数差</string>
-               </property>
-              </widget>
-             </item>
-             <item row="2" column="1">
+             <item row="0" column="1">
               <widget class="QLabel" name="winLabel">
                <property name="text">
                 <string>0</string>
                </property>
               </widget>
              </item>
-             <item row="3" column="1">
+             <item row="1" column="0">
+              <widget class="QLabel" name="territoryTitleLabel">
+               <property name="text">
+                <string>目数差</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
               <widget class="QLabel" name="terrLabel">
                <property name="text">
                 <string>0</string>
                </property>
               </widget>
              </item>
-             <item row="4" column="1">
-              <widget class="QLabel" name="calcLabel">
-               <property name="text">
-                <string>0</string>
-               </property>
-              </widget>
-             </item>
-             <item row="4" column="0">
+             <item row="2" column="0">
               <widget class="QLabel" name="visitsTitleLabel">
                <property name="text">
                 <string>计算量</string>
                </property>
               </widget>
              </item>
-             <item row="6" column="0">
-              <spacer name="verticalSpacer">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
+             <item row="2" column="1">
+              <widget class="QLabel" name="calcLabel">
+               <property name="text">
+                <string>0</string>
                </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>40</height>
-                </size>
-               </property>
-              </spacer>
+              </widget>
              </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="separator2">
+            <property name="frameShape">
+             <enum>QFrame::HLine</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Sunken</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QWidget" name="chartContainer" native="true">
+            <layout class="QVBoxLayout" name="chartContainerLayout">
+             <property name="spacing">
+              <number>0</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
             </layout>
            </widget>
           </item>
