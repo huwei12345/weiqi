@@ -281,7 +281,6 @@ public:
     std::stack<std::vector<std::vector<Piece>>> undoTryStack;
     std::stack<std::vector<std::vector<Piece>>> redoTryStack;
     int seqIndex;
-    bool PracticeMode = false;
     ShouShuState mShouShuState;
     bool hasCalc = false;
     std::set<std::pair<int, int>> filedLiberties;
@@ -312,7 +311,6 @@ public:
     std::vector<std::vector<int>> judgeCalcBoard;
     bool hasJudgeCalc;
     int ownership[19][19];
-    std::vector<Region> regions;
 
 private:
     int hoverRow;
@@ -321,7 +319,6 @@ private:
     QPixmap blackPiece;
     QPixmap whitePiece;
     std::vector<std::vector<Piece>> zeroBoard;
-    std::vector<Piece> pieceSeq;
     std::shared_ptr<SGFTreeNode> historyNode;
     int moveNumber;
     int blackEaten;
@@ -329,7 +326,6 @@ private:
     std::vector<std::pair<int, int>> blackLiberties;
     std::vector<std::pair<int, int>> whiteLiberties;
     std::vector<std::pair<int, int>> eatenNowList;
-    float tiemu;
     SGFParser sgfParser;
     QTreeWidget* pieceTree;
     std::map<std::shared_ptr<SGFTreeNode>, QTreeWidgetItem*> treeItemMap;

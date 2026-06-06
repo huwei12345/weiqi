@@ -124,7 +124,6 @@ moveNumber = 1;
 allNumber = 1;
 blackEaten = 0;
 whiteEaten = 0;
-tiemu = 7.5;
 historyNode = nullptr;
 root = std::make_shared<SGFTreeNode>();
 root->boardHistory = zeroBoard;
@@ -133,7 +132,6 @@ root->move.color = -1;
 DingShiBook = nullptr;
 mStepN = 20;
 mTryMode = false;
-PracticeMode = false;
 seqIndex = -1;
 indexMap.assign(HEIGHT, std::vector<std::shared_ptr<Filed>>(WIDTH, nullptr));
 
