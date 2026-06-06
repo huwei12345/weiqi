@@ -447,6 +447,7 @@ void MainWindow::on_actionguanyu_triggered()
 void MainWindow::on_action_triggered()
 {
     HelpPage* page = new HelpPage();
+    page->setAttribute(Qt::WA_DeleteOnClose);
     page->show();
 }
 
