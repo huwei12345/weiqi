@@ -17,6 +17,7 @@
 #include <QtWidgets/QFormLayout>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QLineEdit>
 #include <QtWidgets/QSpacerItem>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QWidget>
@@ -36,6 +37,12 @@ public:
     QComboBox *comboBox_2;
     QLabel *label_3;
     QFontComboBox *fontComboBox;
+    QLabel *label_kataExe;
+    QLineEdit *lineEdit_kataExe;
+    QLabel *label_kataModel;
+    QLineEdit *lineEdit_kataModel;
+    QLabel *label_kataConfig;
+    QLineEdit *lineEdit_kataConfig;
     QWidget *widget_2;
     QHBoxLayout *horizontalLayout;
     QSpacerItem *horizontalSpacer;
@@ -99,6 +106,36 @@ public:
 
         formLayout->setWidget(2, QFormLayout::FieldRole, fontComboBox);
 
+        label_kataExe = new QLabel(widget);
+        label_kataExe->setObjectName(QString::fromUtf8("label_kataExe"));
+
+        formLayout->setWidget(3, QFormLayout::LabelRole, label_kataExe);
+
+        lineEdit_kataExe = new QLineEdit(widget);
+        lineEdit_kataExe->setObjectName(QString::fromUtf8("lineEdit_kataExe"));
+
+        formLayout->setWidget(3, QFormLayout::FieldRole, lineEdit_kataExe);
+
+        label_kataModel = new QLabel(widget);
+        label_kataModel->setObjectName(QString::fromUtf8("label_kataModel"));
+
+        formLayout->setWidget(4, QFormLayout::LabelRole, label_kataModel);
+
+        lineEdit_kataModel = new QLineEdit(widget);
+        lineEdit_kataModel->setObjectName(QString::fromUtf8("lineEdit_kataModel"));
+
+        formLayout->setWidget(4, QFormLayout::FieldRole, lineEdit_kataModel);
+
+        label_kataConfig = new QLabel(widget);
+        label_kataConfig->setObjectName(QString::fromUtf8("label_kataConfig"));
+
+        formLayout->setWidget(5, QFormLayout::LabelRole, label_kataConfig);
+
+        lineEdit_kataConfig = new QLineEdit(widget);
+        lineEdit_kataConfig->setObjectName(QString::fromUtf8("lineEdit_kataConfig"));
+
+        formLayout->setWidget(5, QFormLayout::FieldRole, lineEdit_kataConfig);
+
 
         verticalLayout->addWidget(widget);
 
@@ -139,6 +176,12 @@ public:
         comboBox_2->setItemText(0, QCoreApplication::translate("SettingPage", "\344\270\255\346\226\207", nullptr));
 
         label_3->setText(QCoreApplication::translate("SettingPage", "\345\255\227\344\275\223", nullptr));
+        label_kataExe->setText(QCoreApplication::translate("SettingPage", "KataGo \350\267\257\345\276\204", nullptr));
+        lineEdit_kataExe->setPlaceholderText(QCoreApplication::translate("SettingPage", "\351\200\211\346\213\251 katago.exe", nullptr));
+        label_kataModel->setText(QCoreApplication::translate("SettingPage", "\346\250\241\345\236\213\346\226\207\344\273\266", nullptr));
+        lineEdit_kataModel->setPlaceholderText(QCoreApplication::translate("SettingPage", "\351\200\211\346\213\251\347\245\236\347\273\217\347\275\221\347\273\234\346\250\241\345\236\213\346\226\207\344\273\266", nullptr));
+        label_kataConfig->setText(QCoreApplication::translate("SettingPage", "\351\205\215\347\275\256\346\226\207\344\273\266", nullptr));
+        lineEdit_kataConfig->setPlaceholderText(QCoreApplication::translate("SettingPage", "\351\200\211\346\213\251 KataGo \351\205\215\347\275\256\346\226\207\344\273\266", nullptr));
     } // retranslateUi
 
 };

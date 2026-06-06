@@ -10,7 +10,6 @@
 #include <QMainWindow>
 #include <boardwidget.h>
 class Kata;
-class WinRateGraph;
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -174,6 +173,5 @@ private:
     ThreadSafeQueue<QString>* mAnalyzeQueue;
     bool mAnalyzeRunning;
     ChooseStepDialog* mChooseDialog;
-    WinRateGraph* m_winRateGraph = nullptr;
 };
 #endif // MAINWINDOW_H

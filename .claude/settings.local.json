@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"F:/qt5.14/5.14.2/mingw73_64/bin/qmake.exe\" weiqi.pro -spec win32-g++)",
+      "Bash(\"F:/qt5.14/Tools/mingw730_64/bin/mingw32-make.exe\" -j8)",
+      "Bash(mingw32-make -j8)",
+      "Bash(/f/qt5.14/5.14.2/mingw73_64/bin/qmake.exe weiqi.pro)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(F:/qt5.14/5.14.2/mingw73_64/bin/qmake.exe weiqi.pro)"
+    ]
+  }
+}

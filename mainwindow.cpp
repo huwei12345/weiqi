@@ -13,7 +13,6 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QMetaObject>
-#include <QSplitter>
 #include <QThread>
 #include <QTimer>
 #include <QValueAxis>
@@ -33,24 +32,6 @@ MainWindow::MainWindow(QWidget *parent)
     QLayout* layout = ui->panWidget->layout();
     layout->addWidget(goWidget);
     goWidget->setUITree(ui->pieceTree);
-
-    // 三栏布局：QSplitter 可拖拽调整大小
-    QSplitter *gameSplitter = new QSplitter(Qt::Horizontal, ui->gameWidget);
-    gameSplitter->addWidget(ui->analyzePanel);
-    gameSplitter->addWidget(ui->panWidget);
-    gameSplitter->addWidget(ui->rightPanel);
-    gameSplitter->setStretchFactor(0, 1);
-    gameSplitter->setStretchFactor(1, 4);
-    gameSplitter->setStretchFactor(2, 1);
-    gameSplitter->setSizes({180, 640, 180});
-    // 替换 gameWidget 的旧布局
-    QLayout *oldLayout = ui->gameWidget->layout();
-    if (oldLayout) {
-        delete oldLayout;
-    }
-    QHBoxLayout *gameLayout = new QHBoxLayout(ui->gameWidget);
-    gameLayout->setContentsMargins(0, 0, 0, 0);
-    gameLayout->addWidget(gameSplitter);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);
     ui->toolButton_4->setChecked(false);
@@ -114,7 +95,7 @@ void MainWindow::showSetupInfo(std::map<std::string, std::string> setupInfo)
     for (auto info : setupInfo) {
         str += QString::fromStdString(info.first + " : " + info.second + "  ");
     }
-    ui->statusLabel->setText(str);
+    ui->textEdit->append(str);
 }
 
 
@@ -857,13 +838,6 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
 
 
 
-    // 清理旧图表
-    if (m_winRateGraph != nullptr) {
-        ui->chartContainer->layout()->removeWidget(m_winRateGraph);
-        delete m_winRateGraph;
-        m_winRateGraph = nullptr;
-    }
-
     // 创建QLineSeries来表示胜率或目数差
     // 创建两个 QLineSeries：一个表示目数差距，另一个表示胜率
     QLineSeries *series1 = new QLineSeries();
@@ -898,11 +872,12 @@ void MainWindow::plotWinRateChart(QList<MoveAnalysis> analysis) {
     series2->attachAxis(axisY2);  // 胜率的折线使用这个 Y 轴
 
     // 创建图表视图
-    m_winRateGraph = new WinRateGraph(chart, goWidget);
-    m_winRateGraph->setRenderHint(QPainter::Antialiasing);
-    m_winRateGraph->series1 = series1;
-    m_winRateGraph->series2 = series2;
-    auto layout = ui->chartContainer->layout();
-    layout->addWidget(m_winRateGraph);
+    WinRateGraph *winRateGraph = new WinRateGraph(chart, goWidget);
+    winRateGraph->setRenderHint(QPainter::Antialiasing);
+    winRateGraph->series1 = series1;
+    winRateGraph->series2 = series2;
+    auto layout = ui->widget_3->layout();
+    layout->addWidget(winRateGraph);
+    winRateGraph->show();
     ui->analyzePanel->show();
 }

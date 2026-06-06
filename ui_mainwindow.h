@@ -12,6 +12,8 @@
 #include <QtCore/QVariant>
 #include <QtWidgets/QAction>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QFormLayout>
+#include <QtWidgets/QFrame>
 #include <QtWidgets/QGridLayout>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QHeaderView>
@@ -25,7 +27,7 @@
 #include <QtWidgets/QSlider>
 #include <QtWidgets/QSpacerItem>
 #include <QtWidgets/QStatusBar>
-#include <QtWidgets/QTextEdit>
+#include <QtWidgets/QTabWidget>
 #include <QtWidgets/QToolButton>
 #include <QtWidgets/QTreeWidget>
 #include <QtWidgets/QVBoxLayout>
@@ -60,10 +62,10 @@ public:
     QAction *deepsearch;
     QWidget *centralwidget;
     QGridLayout *gridLayout;
-    QTextEdit *textEdit;
+    QLabel *statusLabel;
     QWidget *processWidget;
     QHBoxLayout *horizontalLayout;
-    QLabel *label_4;
+    QLabel *researchLabel;
     QSpacerItem *horizontalSpacer_6;
     QToolButton *storeBtn;
     QToolButton *LoadBtn;
@@ -81,16 +83,13 @@ public:
     QToolButton *AIPlayBtn;
     QSpacerItem *horizontalSpacer_7;
     QToolButton *addDSBtn;
-    QWidget *widget;
-    QHBoxLayout *horizontalLayout_7;
-    QLabel *label_3;
-    QSpacerItem *horizontalSpacer_4;
+    QFrame *toolbarSeparator1;
+    QLabel *matchLabel;
     QToolButton *RetractPiece;
     QToolButton *toolButton_8;
     QToolButton *toolButton_19;
     QToolButton *toolButton_9;
     QToolButton *giveUpBtn;
-    QSpacerItem *horizontalSpacer_5;
     QWidget *testWidget;
     QHBoxLayout *horizontalLayout_3;
     QLabel *pieceLabel;
@@ -99,14 +98,12 @@ public:
     QToolButton *toolButton_21;
     QToolButton *toolButton_22;
     QSpacerItem *horizontalSpacer_9;
-    QLabel *label_2;
+    QLabel *stateLabel;
     QToolButton *BAlwaysBtn;
     QToolButton *WAlwaysBtn;
     QToolButton *toolButton_25;
-    QSpacerItem *horizontalSpacer_2;
-    QWidget *watchWidget;
-    QHBoxLayout *horizontalLayout_2;
-    QLabel *label;
+    QFrame *toolbarSeparator2;
+    QLabel *sliderLabel;
     QSlider *horizontalSlider;
     QToolButton *Begin;
     QToolButton *leftFive;
@@ -122,25 +119,29 @@ public:
     QWidget *analyzePanel;
     QVBoxLayout *verticalLayout;
     WinRateBar *rateBar;
-    QWidget *widget_3;
-    QGridLayout *gridLayout_2;
-    QLabel *label_5;
-    QLabel *label_7;
+    QFrame *separator1;
+    QWidget *analysisStatsPanel;
+    QFormLayout *formLayout_stats;
+    QLabel *winrateTitleLabel;
     QLabel *winLabel;
+    QLabel *territoryTitleLabel;
     QLabel *terrLabel;
+    QLabel *visitsTitleLabel;
     QLabel *calcLabel;
-    QLabel *label_9;
-    QSpacerItem *verticalSpacer;
+    QFrame *separator2;
+    QWidget *chartContainer;
+    QVBoxLayout *chartContainerLayout;
     QWidget *panWidget;
     QHBoxLayout *horizontalLayout_5;
-    QWidget *widget_2;
-    QHBoxLayout *horizontalLayout_6;
+    QWidget *rightPanel;
+    QVBoxLayout *rightPanelLayout;
+    QTabWidget *rightTabWidget;
+    QWidget *treeTab;
+    QVBoxLayout *treeTabLayout;
     QTreeWidget *pieceTree;
-    QSpacerItem *horizontalSpacer;
-    QWidget *widget_4;
-    QVBoxLayout *verticalLayout_2;
+    QWidget *notesTab;
+    QVBoxLayout *notesTabLayout;
     QPlainTextEdit *plainTextEdit;
-    QSpacerItem *verticalSpacer_2;
     QMenuBar *menubar;
     QMenu *menu;
     QMenu *menu_2;
@@ -202,27 +203,27 @@ public:
         centralwidget->setObjectName(QString::fromUtf8("centralwidget"));
         gridLayout = new QGridLayout(centralwidget);
         gridLayout->setObjectName(QString::fromUtf8("gridLayout"));
-        textEdit = new QTextEdit(centralwidget);
-        textEdit->setObjectName(QString::fromUtf8("textEdit"));
+        statusLabel = new QLabel(centralwidget);
+        statusLabel->setObjectName(QString::fromUtf8("statusLabel"));
         QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
-        sizePolicy.setHeightForWidth(textEdit->sizePolicy().hasHeightForWidth());
-        textEdit->setSizePolicy(sizePolicy);
-        textEdit->setMaximumSize(QSize(16777215, 30));
-        textEdit->setReadOnly(true);
+        sizePolicy.setHeightForWidth(statusLabel->sizePolicy().hasHeightForWidth());
+        statusLabel->setSizePolicy(sizePolicy);
+        statusLabel->setMaximumSize(QSize(16777215, 30));
+        statusLabel->setWordWrap(true);
 
-        gridLayout->addWidget(textEdit, 0, 0, 1, 1);
+        gridLayout->addWidget(statusLabel, 0, 0, 1, 1);
 
         processWidget = new QWidget(centralwidget);
         processWidget->setObjectName(QString::fromUtf8("processWidget"));
         horizontalLayout = new QHBoxLayout(processWidget);
         horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
         horizontalLayout->setContentsMargins(-1, 0, -1, 0);
-        label_4 = new QLabel(processWidget);
-        label_4->setObjectName(QString::fromUtf8("label_4"));
+        researchLabel = new QLabel(processWidget);
+        researchLabel->setObjectName(QString::fromUtf8("researchLabel"));
 
-        horizontalLayout->addWidget(label_4);
+        horizontalLayout->addWidget(researchLabel);
 
         horizontalSpacer_6 = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
 
@@ -311,53 +312,45 @@ public:
 
         horizontalLayout->addWidget(addDSBtn);
 
+        toolbarSeparator1 = new QFrame(processWidget);
+        toolbarSeparator1->setObjectName(QString::fromUtf8("toolbarSeparator1"));
+        toolbarSeparator1->setFrameShape(QFrame::VLine);
+        toolbarSeparator1->setFrameShadow(QFrame::Sunken);
 
-        gridLayout->addWidget(processWidget, 2, 0, 1, 1);
+        horizontalLayout->addWidget(toolbarSeparator1);
 
-        widget = new QWidget(centralwidget);
-        widget->setObjectName(QString::fromUtf8("widget"));
-        horizontalLayout_7 = new QHBoxLayout(widget);
-        horizontalLayout_7->setObjectName(QString::fromUtf8("horizontalLayout_7"));
-        label_3 = new QLabel(widget);
-        label_3->setObjectName(QString::fromUtf8("label_3"));
+        matchLabel = new QLabel(processWidget);
+        matchLabel->setObjectName(QString::fromUtf8("matchLabel"));
 
-        horizontalLayout_7->addWidget(label_3);
+        horizontalLayout->addWidget(matchLabel);
 
-        horizontalSpacer_4 = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
-
-        horizontalLayout_7->addItem(horizontalSpacer_4);
-
-        RetractPiece = new QToolButton(widget);
+        RetractPiece = new QToolButton(processWidget);
         RetractPiece->setObjectName(QString::fromUtf8("RetractPiece"));
 
-        horizontalLayout_7->addWidget(RetractPiece);
+        horizontalLayout->addWidget(RetractPiece);
 
-        toolButton_8 = new QToolButton(widget);
+        toolButton_8 = new QToolButton(processWidget);
         toolButton_8->setObjectName(QString::fromUtf8("toolButton_8"));
 
-        horizontalLayout_7->addWidget(toolButton_8);
+        horizontalLayout->addWidget(toolButton_8);
 
-        toolButton_19 = new QToolButton(widget);
+        toolButton_19 = new QToolButton(processWidget);
         toolButton_19->setObjectName(QString::fromUtf8("toolButton_19"));
 
-        horizontalLayout_7->addWidget(toolButton_19);
+        horizontalLayout->addWidget(toolButton_19);
 
-        toolButton_9 = new QToolButton(widget);
+        toolButton_9 = new QToolButton(processWidget);
         toolButton_9->setObjectName(QString::fromUtf8("toolButton_9"));
 
-        horizontalLayout_7->addWidget(toolButton_9);
+        horizontalLayout->addWidget(toolButton_9);
 
-        giveUpBtn = new QToolButton(widget);
+        giveUpBtn = new QToolButton(processWidget);
         giveUpBtn->setObjectName(QString::fromUtf8("giveUpBtn"));
 
-        horizontalLayout_7->addWidget(giveUpBtn);
-
-        horizontalSpacer_5 = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
-
-        horizontalLayout_7->addItem(horizontalSpacer_5);
+        horizontalLayout->addWidget(giveUpBtn);
 
 
-        gridLayout->addWidget(widget, 3, 0, 1, 1);
+        gridLayout->addWidget(processWidget, 2, 0, 1, 1);
 
         testWidget = new QWidget(centralwidget);
         testWidget->setObjectName(QString::fromUtf8("testWidget"));
@@ -392,10 +385,10 @@ public:
 
         horizontalLayout_3->addItem(horizontalSpacer_9);
 
-        label_2 = new QLabel(testWidget);
-        label_2->setObjectName(QString::fromUtf8("label_2"));
+        stateLabel = new QLabel(testWidget);
+        stateLabel->setObjectName(QString::fromUtf8("stateLabel"));
 
-        horizontalLayout_3->addWidget(label_2);
+        horizontalLayout_3->addWidget(stateLabel);
 
         BAlwaysBtn = new QToolButton(testWidget);
         BAlwaysBtn->setObjectName(QString::fromUtf8("BAlwaysBtn"));
@@ -412,78 +405,73 @@ public:
 
         horizontalLayout_3->addWidget(toolButton_25);
 
-        horizontalSpacer_2 = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
+        toolbarSeparator2 = new QFrame(testWidget);
+        toolbarSeparator2->setObjectName(QString::fromUtf8("toolbarSeparator2"));
+        toolbarSeparator2->setFrameShape(QFrame::VLine);
+        toolbarSeparator2->setFrameShadow(QFrame::Sunken);
 
-        horizontalLayout_3->addItem(horizontalSpacer_2);
+        horizontalLayout_3->addWidget(toolbarSeparator2);
 
+        sliderLabel = new QLabel(testWidget);
+        sliderLabel->setObjectName(QString::fromUtf8("sliderLabel"));
 
-        gridLayout->addWidget(testWidget, 4, 0, 1, 1);
+        horizontalLayout_3->addWidget(sliderLabel);
 
-        watchWidget = new QWidget(centralwidget);
-        watchWidget->setObjectName(QString::fromUtf8("watchWidget"));
-        horizontalLayout_2 = new QHBoxLayout(watchWidget);
-        horizontalLayout_2->setObjectName(QString::fromUtf8("horizontalLayout_2"));
-        horizontalLayout_2->setContentsMargins(11, 0, -1, 0);
-        label = new QLabel(watchWidget);
-        label->setObjectName(QString::fromUtf8("label"));
-
-        horizontalLayout_2->addWidget(label);
-
-        horizontalSlider = new QSlider(watchWidget);
+        horizontalSlider = new QSlider(testWidget);
         horizontalSlider->setObjectName(QString::fromUtf8("horizontalSlider"));
         horizontalSlider->setOrientation(Qt::Horizontal);
 
-        horizontalLayout_2->addWidget(horizontalSlider);
+        horizontalLayout_3->addWidget(horizontalSlider);
 
-        Begin = new QToolButton(watchWidget);
+        Begin = new QToolButton(testWidget);
         Begin->setObjectName(QString::fromUtf8("Begin"));
 
-        horizontalLayout_2->addWidget(Begin);
+        horizontalLayout_3->addWidget(Begin);
 
-        leftFive = new QToolButton(watchWidget);
+        leftFive = new QToolButton(testWidget);
         leftFive->setObjectName(QString::fromUtf8("leftFive"));
 
-        horizontalLayout_2->addWidget(leftFive);
+        horizontalLayout_3->addWidget(leftFive);
 
-        leftOne = new QToolButton(watchWidget);
+        leftOne = new QToolButton(testWidget);
         leftOne->setObjectName(QString::fromUtf8("leftOne"));
 
-        horizontalLayout_2->addWidget(leftOne);
+        horizontalLayout_3->addWidget(leftOne);
 
-        autoPlay = new QPushButton(watchWidget);
+        autoPlay = new QPushButton(testWidget);
         autoPlay->setObjectName(QString::fromUtf8("autoPlay"));
         autoPlay->setMaximumSize(QSize(30, 25));
         autoPlay->setCheckable(true);
 
-        horizontalLayout_2->addWidget(autoPlay);
+        horizontalLayout_3->addWidget(autoPlay);
 
-        rightOne = new QToolButton(watchWidget);
+        rightOne = new QToolButton(testWidget);
         rightOne->setObjectName(QString::fromUtf8("rightOne"));
 
-        horizontalLayout_2->addWidget(rightOne);
+        horizontalLayout_3->addWidget(rightOne);
 
-        rightFive = new QToolButton(watchWidget);
+        rightFive = new QToolButton(testWidget);
         rightFive->setObjectName(QString::fromUtf8("rightFive"));
 
-        horizontalLayout_2->addWidget(rightFive);
+        horizontalLayout_3->addWidget(rightFive);
 
-        End = new QToolButton(watchWidget);
+        End = new QToolButton(testWidget);
         End->setObjectName(QString::fromUtf8("End"));
 
-        horizontalLayout_2->addWidget(End);
+        horizontalLayout_3->addWidget(End);
 
-        pieceEdit = new QLineEdit(watchWidget);
+        pieceEdit = new QLineEdit(testWidget);
         pieceEdit->setObjectName(QString::fromUtf8("pieceEdit"));
 
-        horizontalLayout_2->addWidget(pieceEdit);
+        horizontalLayout_3->addWidget(pieceEdit);
 
-        pushButton = new QPushButton(watchWidget);
+        pushButton = new QPushButton(testWidget);
         pushButton->setObjectName(QString::fromUtf8("pushButton"));
 
-        horizontalLayout_2->addWidget(pushButton);
+        horizontalLayout_3->addWidget(pushButton);
 
 
-        gridLayout->addWidget(watchWidget, 5, 0, 1, 1);
+        gridLayout->addWidget(testWidget, 3, 0, 1, 1);
 
         gameWidget = new QWidget(centralwidget);
         gameWidget->setObjectName(QString::fromUtf8("gameWidget"));
@@ -501,46 +489,65 @@ public:
 
         verticalLayout->addWidget(rateBar);
 
-        widget_3 = new QWidget(analyzePanel);
-        widget_3->setObjectName(QString::fromUtf8("widget_3"));
-        gridLayout_2 = new QGridLayout(widget_3);
-        gridLayout_2->setObjectName(QString::fromUtf8("gridLayout_2"));
-        label_5 = new QLabel(widget_3);
-        label_5->setObjectName(QString::fromUtf8("label_5"));
+        separator1 = new QFrame(analyzePanel);
+        separator1->setObjectName(QString::fromUtf8("separator1"));
+        separator1->setFrameShape(QFrame::HLine);
+        separator1->setFrameShadow(QFrame::Sunken);
 
-        gridLayout_2->addWidget(label_5, 2, 0, 1, 1);
+        verticalLayout->addWidget(separator1);
 
-        label_7 = new QLabel(widget_3);
-        label_7->setObjectName(QString::fromUtf8("label_7"));
+        analysisStatsPanel = new QWidget(analyzePanel);
+        analysisStatsPanel->setObjectName(QString::fromUtf8("analysisStatsPanel"));
+        formLayout_stats = new QFormLayout(analysisStatsPanel);
+        formLayout_stats->setObjectName(QString::fromUtf8("formLayout_stats"));
+        winrateTitleLabel = new QLabel(analysisStatsPanel);
+        winrateTitleLabel->setObjectName(QString::fromUtf8("winrateTitleLabel"));
 
-        gridLayout_2->addWidget(label_7, 3, 0, 1, 1);
+        formLayout_stats->setWidget(0, QFormLayout::LabelRole, winrateTitleLabel);
 
-        winLabel = new QLabel(widget_3);
+        winLabel = new QLabel(analysisStatsPanel);
         winLabel->setObjectName(QString::fromUtf8("winLabel"));
 
-        gridLayout_2->addWidget(winLabel, 2, 1, 1, 1);
+        formLayout_stats->setWidget(0, QFormLayout::FieldRole, winLabel);
 
-        terrLabel = new QLabel(widget_3);
+        territoryTitleLabel = new QLabel(analysisStatsPanel);
+        territoryTitleLabel->setObjectName(QString::fromUtf8("territoryTitleLabel"));
+
+        formLayout_stats->setWidget(1, QFormLayout::LabelRole, territoryTitleLabel);
+
+        terrLabel = new QLabel(analysisStatsPanel);
         terrLabel->setObjectName(QString::fromUtf8("terrLabel"));
 
-        gridLayout_2->addWidget(terrLabel, 3, 1, 1, 1);
+        formLayout_stats->setWidget(1, QFormLayout::FieldRole, terrLabel);
 
-        calcLabel = new QLabel(widget_3);
+        visitsTitleLabel = new QLabel(analysisStatsPanel);
+        visitsTitleLabel->setObjectName(QString::fromUtf8("visitsTitleLabel"));
+
+        formLayout_stats->setWidget(2, QFormLayout::LabelRole, visitsTitleLabel);
+
+        calcLabel = new QLabel(analysisStatsPanel);
         calcLabel->setObjectName(QString::fromUtf8("calcLabel"));
 
-        gridLayout_2->addWidget(calcLabel, 4, 1, 1, 1);
-
-        label_9 = new QLabel(widget_3);
-        label_9->setObjectName(QString::fromUtf8("label_9"));
-
-        gridLayout_2->addWidget(label_9, 4, 0, 1, 1);
-
-        verticalSpacer = new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding);
-
-        gridLayout_2->addItem(verticalSpacer, 6, 0, 1, 1);
+        formLayout_stats->setWidget(2, QFormLayout::FieldRole, calcLabel);
 
 
-        verticalLayout->addWidget(widget_3);
+        verticalLayout->addWidget(analysisStatsPanel);
+
+        separator2 = new QFrame(analyzePanel);
+        separator2->setObjectName(QString::fromUtf8("separator2"));
+        separator2->setFrameShape(QFrame::HLine);
+        separator2->setFrameShadow(QFrame::Sunken);
+
+        verticalLayout->addWidget(separator2);
+
+        chartContainer = new QWidget(analyzePanel);
+        chartContainer->setObjectName(QString::fromUtf8("chartContainer"));
+        chartContainerLayout = new QVBoxLayout(chartContainer);
+        chartContainerLayout->setSpacing(0);
+        chartContainerLayout->setObjectName(QString::fromUtf8("chartContainerLayout"));
+        chartContainerLayout->setContentsMargins(0, 0, 0, 0);
+
+        verticalLayout->addWidget(chartContainer);
 
 
         horizontalLayout_4->addWidget(analyzePanel);
@@ -554,39 +561,43 @@ public:
 
         horizontalLayout_4->addWidget(panWidget);
 
-        widget_2 = new QWidget(gameWidget);
-        widget_2->setObjectName(QString::fromUtf8("widget_2"));
-        horizontalLayout_6 = new QHBoxLayout(widget_2);
-        horizontalLayout_6->setSpacing(0);
-        horizontalLayout_6->setObjectName(QString::fromUtf8("horizontalLayout_6"));
-        horizontalLayout_6->setContentsMargins(0, 0, 0, 0);
-        pieceTree = new QTreeWidget(widget_2);
+        rightPanel = new QWidget(gameWidget);
+        rightPanel->setObjectName(QString::fromUtf8("rightPanel"));
+        rightPanelLayout = new QVBoxLayout(rightPanel);
+        rightPanelLayout->setSpacing(0);
+        rightPanelLayout->setObjectName(QString::fromUtf8("rightPanelLayout"));
+        rightPanelLayout->setContentsMargins(0, 0, 0, 0);
+        rightTabWidget = new QTabWidget(rightPanel);
+        rightTabWidget->setObjectName(QString::fromUtf8("rightTabWidget"));
+        treeTab = new QWidget();
+        treeTab->setObjectName(QString::fromUtf8("treeTab"));
+        treeTabLayout = new QVBoxLayout(treeTab);
+        treeTabLayout->setSpacing(0);
+        treeTabLayout->setObjectName(QString::fromUtf8("treeTabLayout"));
+        treeTabLayout->setContentsMargins(0, 4, 0, 0);
+        pieceTree = new QTreeWidget(treeTab);
         pieceTree->setObjectName(QString::fromUtf8("pieceTree"));
 
-        horizontalLayout_6->addWidget(pieceTree);
+        treeTabLayout->addWidget(pieceTree);
 
-        horizontalSpacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
-
-        horizontalLayout_6->addItem(horizontalSpacer);
-
-        widget_4 = new QWidget(widget_2);
-        widget_4->setObjectName(QString::fromUtf8("widget_4"));
-        verticalLayout_2 = new QVBoxLayout(widget_4);
-        verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
-        plainTextEdit = new QPlainTextEdit(widget_4);
+        rightTabWidget->addTab(treeTab, QString());
+        notesTab = new QWidget();
+        notesTab->setObjectName(QString::fromUtf8("notesTab"));
+        notesTabLayout = new QVBoxLayout(notesTab);
+        notesTabLayout->setSpacing(0);
+        notesTabLayout->setObjectName(QString::fromUtf8("notesTabLayout"));
+        notesTabLayout->setContentsMargins(0, 4, 0, 0);
+        plainTextEdit = new QPlainTextEdit(notesTab);
         plainTextEdit->setObjectName(QString::fromUtf8("plainTextEdit"));
 
-        verticalLayout_2->addWidget(plainTextEdit);
+        notesTabLayout->addWidget(plainTextEdit);
 
-        verticalSpacer_2 = new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding);
+        rightTabWidget->addTab(notesTab, QString());
 
-        verticalLayout_2->addItem(verticalSpacer_2);
-
-
-        horizontalLayout_6->addWidget(widget_4);
+        rightPanelLayout->addWidget(rightTabWidget);
 
 
-        horizontalLayout_4->addWidget(widget_2);
+        horizontalLayout_4->addWidget(rightPanel);
 
 
         gridLayout->addWidget(gameWidget, 1, 0, 1, 1);
@@ -676,7 +687,7 @@ public:
 #if QT_CONFIG(tooltip)
         deepsearch->setToolTip(QCoreApplication::translate("MainWindow", "\351\271\260\347\234\274\345\210\206\346\236\220", nullptr));
 #endif // QT_CONFIG(tooltip)
-        label_4->setText(QCoreApplication::translate("MainWindow", "\347\240\224\347\251\266", nullptr));
+        researchLabel->setText(QCoreApplication::translate("MainWindow", "\347\240\224\347\251\266", nullptr));
         storeBtn->setText(QCoreApplication::translate("MainWindow", "\345\255\230\345\202\250", nullptr));
         LoadBtn->setText(QCoreApplication::translate("MainWindow", "\350\257\273\345\217\226", nullptr));
         WinBtn->setText(QCoreApplication::translate("MainWindow", "\345\210\244\345\256\232\350\203\234\350\264\237", nullptr));
@@ -694,7 +705,7 @@ public:
         AIBtn->setText(QCoreApplication::translate("MainWindow", "AI", nullptr));
         AIPlayBtn->setText(QCoreApplication::translate("MainWindow", "AIplay", nullptr));
         addDSBtn->setText(QCoreApplication::translate("MainWindow", "\345\205\245\345\272\223", nullptr));
-        label_3->setText(QCoreApplication::translate("MainWindow", "\346\257\224\350\265\233", nullptr));
+        matchLabel->setText(QCoreApplication::translate("MainWindow", "\346\257\224\350\265\233", nullptr));
         RetractPiece->setText(QCoreApplication::translate("MainWindow", "\346\202\224\346\243\213", nullptr));
         toolButton_8->setText(QCoreApplication::translate("MainWindow", "\345\222\214\346\243\213", nullptr));
         toolButton_19->setText(QCoreApplication::translate("MainWindow", "\345\201\234\344\270\200\346\211\213", nullptr));
@@ -704,11 +715,11 @@ public:
         toolButton_20->setText(QCoreApplication::translate("MainWindow", "\346\211\213\346\225\260", nullptr));
         toolButton_21->setText(QCoreApplication::translate("MainWindow", "\347\247\273\345\212\250", nullptr));
         toolButton_22->setText(QCoreApplication::translate("MainWindow", "\345\210\240\351\231\244", nullptr));
-        label_2->setText(QCoreApplication::translate("MainWindow", "\347\212\266\346\200\201", nullptr));
+        stateLabel->setText(QCoreApplication::translate("MainWindow", "\347\212\266\346\200\201", nullptr));
         BAlwaysBtn->setText(QCoreApplication::translate("MainWindow", "\346\221\206\351\273\221", nullptr));
         WAlwaysBtn->setText(QCoreApplication::translate("MainWindow", "\346\221\206\347\231\275", nullptr));
         toolButton_25->setText(QCoreApplication::translate("MainWindow", "\344\272\244\346\233\277", nullptr));
-        label->setText(QCoreApplication::translate("MainWindow", "\350\277\233\345\272\246\346\235\241", nullptr));
+        sliderLabel->setText(QCoreApplication::translate("MainWindow", "\345\233\236\346\224\276", nullptr));
         Begin->setText(QCoreApplication::translate("MainWindow", "|<", nullptr));
         leftFive->setText(QCoreApplication::translate("MainWindow", "<<", nullptr));
         leftOne->setText(QCoreApplication::translate("MainWindow", "<", nullptr));
@@ -717,15 +728,18 @@ public:
         rightFive->setText(QCoreApplication::translate("MainWindow", ">>", nullptr));
         End->setText(QCoreApplication::translate("MainWindow", "|>", nullptr));
         pushButton->setText(QCoreApplication::translate("MainWindow", "\350\267\263\350\275\254", nullptr));
-        label_5->setText(QCoreApplication::translate("MainWindow", "\350\203\234\347\216\207", nullptr));
-        label_7->setText(QCoreApplication::translate("MainWindow", "\347\233\256\346\225\260\345\267\256", nullptr));
+        winrateTitleLabel->setText(QCoreApplication::translate("MainWindow", "\350\203\234\347\216\207", nullptr));
         winLabel->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
+        territoryTitleLabel->setText(QCoreApplication::translate("MainWindow", "\347\233\256\346\225\260\345\267\256", nullptr));
         terrLabel->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
+        visitsTitleLabel->setText(QCoreApplication::translate("MainWindow", "\350\256\241\347\256\227\351\207\217", nullptr));
         calcLabel->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
-        label_9->setText(QCoreApplication::translate("MainWindow", "\350\256\241\347\256\227\351\207\217", nullptr));
         QTreeWidgetItem *___qtreewidgetitem = pieceTree->headerItem();
-        ___qtreewidgetitem->setText(1, QCoreApplication::translate("MainWindow", "moveNum", nullptr));
-        ___qtreewidgetitem->setText(0, QCoreApplication::translate("MainWindow", "point", nullptr));
+        ___qtreewidgetitem->setText(1, QCoreApplication::translate("MainWindow", "\346\211\213\346\225\260", nullptr));
+        ___qtreewidgetitem->setText(0, QCoreApplication::translate("MainWindow", "\350\220\275\345\255\220", nullptr));
+        rightTabWidget->setTabText(rightTabWidget->indexOf(treeTab), QCoreApplication::translate("MainWindow", "\346\243\213\350\260\261", nullptr));
+        plainTextEdit->setPlaceholderText(QCoreApplication::translate("MainWindow", "\345\234\250\346\255\244\350\256\260\345\275\225\346\243\213\345\261\200\345\244\207\346\263\250...", nullptr));
+        rightTabWidget->setTabText(rightTabWidget->indexOf(notesTab), QCoreApplication::translate("MainWindow", "\345\244\207\346\263\250", nullptr));
         menu->setTitle(QCoreApplication::translate("MainWindow", "\346\226\207\344\273\266", nullptr));
         menu_2->setTitle(QCoreApplication::translate("MainWindow", "\347\274\226\350\276\221", nullptr));
         menu_3->setTitle(QCoreApplication::translate("MainWindow", "\345\267\245\345\205\267", nullptr));
