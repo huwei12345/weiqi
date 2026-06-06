@@ -13,6 +13,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QMetaObject>
+#include <QSplitter>
 #include <QThread>
 #include <QTimer>
 #include <QValueAxis>
@@ -32,6 +33,18 @@ MainWindow::MainWindow(QWidget *parent)
     QLayout* layout = ui->panWidget->layout();
     layout->addWidget(goWidget);
     goWidget->setUITree(ui->pieceTree);
+
+    // 三栏布局：QSplitter 可拖拽调整大小
+    QSplitter *gameSplitter = new QSplitter(Qt::Horizontal, ui->gameWidget);
+    gameSplitter->addWidget(ui->analyzePanel);
+    gameSplitter->addWidget(ui->panWidget);
+    gameSplitter->addWidget(ui->rightPanel);
+    gameSplitter->setStretchFactor(0, 1);
+    gameSplitter->setStretchFactor(1, 3);
+    gameSplitter->setStretchFactor(2, 1);
+    QHBoxLayout *gameLayout = new QHBoxLayout(ui->gameWidget);
+    gameLayout->setContentsMargins(0, 0, 0, 0);
+    gameLayout->addWidget(gameSplitter);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);
     ui->toolButton_4->setChecked(false);
