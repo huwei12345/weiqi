@@ -844,9 +844,10 @@ return;
 qDebug() << "human play : " << showPiece(historyNode->move);
 waitAIPutPiece();
 }
-//swapCurrentPlayer();
 }
+else {
 onLeftClick(event);
+}
 }
 }
 
