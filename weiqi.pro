@@ -93,4 +93,9 @@ DEPENDPATH += $$PWD/../cvbuild/install/x64/mingw/bin
 
 # 编译后自动复制 OpenCV DLL 到 exe 目录
 OPENCV_DLL = $$PWD/../cvbuild/install/x64/mingw/bin/libopencv_world4100.dll
-QMAKE_POST_LINK += cp $$shell_path($$OPENCV_DLL) $$shell_path($$OUT_PWD/release)
+CONFIG(debug, debug|release) {
+    OPENCV_DEST = $$OUT_PWD/debug
+} else {
+    OPENCV_DEST = $$OUT_PWD/release
+}
+QMAKE_POST_LINK += cp $$shell_path($$OPENCV_DLL) $$shell_path($$OPENCV_DEST)
