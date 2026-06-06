@@ -427,39 +427,7 @@ protected:
 
     //判断某块棋能否活棋，1.具备两眼。 2.具备一眼，并能一手再做一眼 (3.可以通过对杀将对手杀死.)
     //不能活棋 1.无眼 2.具备一眼，但不能一手棋再做一眼
-    bool isAlive(std::set<std::pair<int, int>> &liberties) {
-        //游戏终局除了双活的情况。一个空要么是黑的眼，要么是白的眼，如果无法判定，说明这个空没下完，无法点目。
-        std::set<std::pair<int, int>> visited;
-        for (auto p : liberties) {
-            int row = p.first;
-            int col = p.second;
-            for (int i = 0; i < 4; i++) {
-                int nx = row + dx[i];
-                int ny = col + dy[i];
-                if (!isValid(nx, ny) || board[nx][ny].color != 2) {
-                    continue;
-                }
-                //floodFill(nx, ny);
-//                int size = isEye(spaceLiberties, color);//返回是否是眼，是哪种颜色的眼
-//                if (size > 0) {
-//                    eysCount++;
-//                    spaceVisited.insert(spaceLiberties);
-//                }
-            }
-        }
-//        if (eyeCount > 2 || maxEysSize > 6) {
-//            return true;
-//        }
-        //遍历周围所有的气，对这个气进行flood算法。
-
-        //如果这个空四周既有黑，右有白，说明无法判定，第一轮先不判定。
-        //第一轮先判定可以判定的眼，并确定黑白，以及它所属的棋块。
-        //第一轮结束后，标定已经可以确定活棋的棋块。并将这些眼加入visited中。
-        //第二轮继续遍历空，对所有的未判定空，判定是否有双活的情况。
-        //第三轮继续遍历空，如果这个空的几个周围都是活棋，说明没有终局，这是一个单官。
-        //如果一边是确定的活棋，一边是不确定的活棋。先保留，可能存在双活。
-        return true;
-    }
+    bool isAlive(std::set<std::pair<int, int>> &liberties);
 
 
     //判断某块棋能否活棋，1.具备两眼。 2.具备一眼，并能一手再做一眼 (3.可以通过对杀将对手杀死.)
@@ -588,45 +556,7 @@ protected:
     }
 
     //删除此子连片的子，已确保这片棋是0气的
-    int erasePiece(std::vector<std::vector<Piece>>& boarder, int row, int col, int (&safeBook)[19][19]) {
-        std::queue<std::pair<int, int>> que;
-        int color = boarder[row][col].color;
-        qDebug() << showPiece(row, col, color);
-        que.push(std::make_pair(row, col));
-        int eaten = 0;
-        while (!que.empty()) {
-            std::pair<int,int> p = que.front();
-            row = p.first;
-            col = p.second;
-            que.pop();
-            if (safeBook[row][col] == 1) {
-                continue;
-            }
-            qDebug() << showPiece(row, col, color) << " is eaten";
-            if (boarder[row][col].color != 2) {
-                boarder[row][col].color = 2;
-                if (color == 0) {
-                    whiteEaten++;
-                }
-                else if (color == 1) {
-                    blackEaten++;
-                }
-                eaten++;
-            }
-            for (int i = 0; i < 4; i++) {
-                int xx = row + dx[i];
-                int yy = col + dy[i];
-                if (xx >= 0 && xx < 19 && yy >= 0 && yy < 19
-                        && boarder[xx][yy].color == color) {
-                    if (safeBook[xx][yy] == 0) {
-                        que.push(std::make_pair(xx, yy));
-                    }
-                }
-            }
-            safeBook[row][col] = 1;
-        }
-        return eaten;
-    }
+    int erasePiece(std::vector<std::vector<Piece>>& boarder, int row, int col, int (&safeBook)[19][19]);
 
     bool checkAllowPut(int row, int col, int color, std::vector<std::vector<Piece>>& boarder);
 
@@ -770,90 +700,8 @@ protected:
         }
     }
     //单纯压缩一个节点，之前node和之后的节点为顺序分支关系，现在要以node节点为一个节点，压缩这个分支
-    void compress(std::shared_ptr<SGFTreeNode> node) {
-        QTreeWidgetItem* item = treeItemMap[node];
-        if (node->branches.size() == 1) {
-            //入主
-            auto parent = node->parent.lock();
-            if (parent == nullptr) {
-                qDebug() << "Fatil Error";
-                return;
-            }
-            QTreeWidgetItem* parentItem = item->parent();
-            int index = parentItem->indexOfChild(item);
-            QList<QTreeWidgetItem*> wlist;
-            for (int i = index + 1; i < parentItem->childCount(); i++) {
-                wlist.push_back(parentItem->child(i));
-            }
-            for (int i = 0; i < wlist.size(); i++) {
-                parentItem->removeChild(wlist[i]);
-                item->addChild(wlist[i]);
-            }
-        }
-        else {
-            //多路合并
-            auto dd = node->branches[0];
-            compress(dd);
-            auto parent = node->parent.lock();
-            if (parent == nullptr) {
-                qDebug() << "Fatil Error";
-                return;
-            }
-            QTreeWidgetItem* parentItem = item->parent();
-            parentItem->removeChild(treeItemMap[dd]);
-            //加在最前面
-            addFrontChild(item, treeItemMap[dd]);//头部添加
-        }
-    }
-    void treeCompress(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* item) {
-        //还有一种情况，就是这个点虽然在tree上没有分支，但是有2个子。也要压缩。
-        if (node->branches.size() != 2) {
-            return;
-        }
-        if (item == nullptr) {
-            QList<QTreeWidgetItem*> wlist;
-            QTreeWidgetItem *sonItem = pieceTree->topLevelItem(0);
-            for (int i = 1; i < pieceTree->topLevelItemCount(); ++i) {
-                wlist.push_back(pieceTree->topLevelItem(i));
-            }
-            for (int i = 0; i < wlist.size(); i++) {
-                 pieceTree->takeTopLevelItem(1);
-                 sonItem->addChild(wlist[i]);
-            }
-            return;
-        }
-        if (item->childCount() == 0) {
-            auto ppitem = item->parent();
-            if (ppitem == nullptr) {
-                return;
-            }
-            //平层子压缩
-            if (item != ppitem->child(0)) {
-                return;
-            }
-            auto dage = ppitem->child(1);//新大哥
-            QList<QTreeWidgetItem*> wlist;
-            for (int i = 2; i < ppitem->childCount(); i++) {
-                wlist.push_back(ppitem->child(i));
-            }
-            for (int i = 0; i < wlist.size(); i++) {
-                 ppitem->removeChild(wlist[i]);
-                 dage->addChild(wlist[i]);
-            }
-            ppitem->removeChild(dage);
-            item->addChild(dage);
-        }
-        else {
-            QList<QTreeWidgetItem*> wlist;
-            for (int i = 0; i < item->childCount(); i++) {
-                wlist.push_back(item->child(i));
-            }
-            for (int i = 1; i < wlist.size(); i++) {
-                item->removeChild(wlist[i]);
-                wlist[0]->addChild(wlist[i]);
-            }
-        }
-    }
+    void compress(std::shared_ptr<SGFTreeNode> node);
+    void treeCompress(std::shared_ptr<SGFTreeNode> node, QTreeWidgetItem* item);
 
     void onLeftClickTry(QMouseEvent *event);
 
@@ -1139,50 +987,7 @@ public:
         return;
     }
 
-    void clearCalcResult() {
-        //进行一些清理
-        filedLiberties.clear();
-        for (int i = 0; i < BOARDWIDTH; i++) {
-            for (int j = 0; j < BOARDWIDTH; j++) {
-                if (indexMap[i][j] != nullptr) {
-                    auto r = indexMap[i][j];
-                    r->clear();
-                }
-            }
-        }
-        indexMap.clear();
-        //TODO:此处有内存泄漏，应删除Filed
-        indexMap.assign(BOARDWIDTH, std::vector<std::shared_ptr<Filed>>(BOARDWIDTH, nullptr));
-        for (auto r : whiteFiled) {
-            r->clear();
-        }
-        whiteFiled.clear();
-        for (auto r : blackFiled) {
-            r->clear();
-        }
-        blackFiled.clear();
-
-        for (auto r : spaceFiled) {
-            r->clear();
-        }
-        spaceFiled.clear();
-
-        for (auto r : aliveFiled) {
-            r->clear();
-        }
-        aliveFiled.clear();
-
-        for (auto r : fuzzFiled) {
-            r->clear();
-        }
-        fuzzFiled.clear();
-
-        for (auto r : deadFiled) {
-            r->clear();
-        }
-        deadFiled.clear();
-        repaint();
-    }
+    void clearCalcResult();
 
     //终局判定,中国规则
     void calcGame(std::vector<std::vector<Piece>> & boarder, bool firstTime);
@@ -1744,94 +1549,10 @@ public:
     //TOSEE: 存的时候统一旋转位置放在左下，然后对称放两种。搜索的时候转化到左下就行了，结果再转化过去就行了
     //如何判断需要旋转，如果60%的棋子在左上右上右下，那么需要转换到左下，存的时候先正常存，再col row存一次
     //需要判断当前局面的位置，然后记录转化步骤，顺时针转90 180 270，然后得到结果后再将结果逆时针转90 180 270，然后显示。习题也可以这样借鉴。
-    void getNextStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res) {
-        //先对前边的几手棋找到起始搜索节点cur
-        size_t i = 0;
-        std::shared_ptr<SGFTreeNode> cur = book;
-        size_t cnt = 0;
-        while (i < pieceSeq.size()) {
-            cnt = 0;
-            if (cur->branches.size() == 0) {
-                return;
-            }
-            for (auto branch : cur->branches) {
-                if (branch->move.row == pieceSeq[i].row
-                        && branch->move.col == pieceSeq[i].col
-                        && branch->move.color == pieceSeq[i].color) {
-                    break;
-                }
-                cnt++;
-            }
-            if (cnt != cur->branches.size()) {
-                //有
-                cur = cur->branches[cnt];
-                i++;
-            }
-            else {
-                break;
-            }
-        }
-        if (i != pieceSeq.size()) {
-            return;
-        }
-        cnt = 0;
-        for (auto branch : cur->branches) {
-            if (branch->move.row == row
-                    && branch->move.col == col
-                    && branch->move.color == color) {
-                break;
-            }
-            cnt++;
-        }
-        if (cnt == cur->branches.size()) {
-            //选点无后续
-            return;
-        }
-        cur = cur->branches[cnt];
-        //算cur节点
-        std::vector<Piece> vec;
-        dfs(cur, stepN, res, vec);
-        qDebug() << "stepN = " << stepN << " dfs result: " << res.size();
-    }
+    void getNextStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
 
 
-    void getNextOneLevelStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, std::vector<std::vector<Piece>>& res) {
-        //先对前边的几手棋找到起始搜索节点cur
-        size_t i = 0;
-        std::shared_ptr<SGFTreeNode> cur = book;
-        size_t cnt = 0;
-        while (i < pieceSeq.size()) {
-            cnt = 0;
-            if (cur->branches.size() == 0) {
-                return;
-            }
-            for (auto branch : cur->branches) {
-                if (branch->move.row == pieceSeq[i].row
-                        && branch->move.col == pieceSeq[i].col
-                        && branch->move.color == pieceSeq[i].color) {
-                    break;
-                }
-                cnt++;
-            }
-            if (cnt != cur->branches.size()) {
-                //有
-                cur = cur->branches[cnt];
-                i++;
-            }
-            else {
-                break;
-            }
-        }
-        if (i != pieceSeq.size()) {
-            return;
-        }
-        for (auto branch : cur->branches) {
-            std::vector<Piece> tmp;
-            tmp.push_back(branch->move);
-            res.push_back(tmp);
-        }
-        qDebug() << "has " << res.size() << "dingshi nextPiece";
-    }
+    void getNextOneLevelStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, std::vector<std::vector<Piece>>& res);
 
     void dfs(std::shared_ptr<SGFTreeNode> node, int stepN, std::vector<std::vector<Piece>> &res, std::vector<Piece> vec) {
         vec.push_back(node->move);
@@ -1932,48 +1653,7 @@ private:
     }
 
     //rotate 4 无旋转 5 TOPRIGHT 6 BOTTOMLEFT 7 BOTTOMRIGHT。不是真的旋转，只是记录一下是哪一种逆操作
-    void AdjustPosToLeftDown(std::vector<Piece>& seq, int& rotate) {
-        Direction direction = BOTTOMLEFT;//
-        int dirce[8] = {0};
-        for (int i = 0; i < (int)seq.size(); i++) {
-            if (seq[i].row <= 9 && seq[i].col <= 9) {
-                dirce[TOPLEFT]++;
-            }
-            if (seq[i].row <= 9 && seq[i].col >= 9) {
-                dirce[TOPRIGHT]++;
-            }
-            if (seq[i].row >= 9 && seq[i].col <= 9) {
-                dirce[BOTTOMLEFT]++;
-            }
-            if (seq[i].row >= 9 && seq[i].col >= 9) {
-                dirce[BOTTOMRIGHT]++;
-            }
-        }
-        int maxFreq = 0;
-        for (int i = 0; i < 8; i++) {
-            if (dirce[i] > maxFreq) {
-                direction = Direction(i);
-                rotate = Direction(i);
-                maxFreq = dirce[i];
-            }
-        }
-        if (direction == BOTTOMLEFT) {
-            return;
-        }
-        //怎么旋转， 左上，row直接19 - 。  右上 row col都减 右下 col直接减
-        for (int i = 0; i < (int)seq.size(); i++) {
-            if (direction == BOTTOMRIGHT) {
-                seq[i].col = 18 - seq[i].col;
-            }
-            else if (direction == TOPLEFT) {
-                seq[i].row = 18 - seq[i].row;
-            }
-            else if (direction == TOPRIGHT) {
-                seq[i].row = 18 - seq[i].row;
-                seq[i].col = 18 - seq[i].col;
-            }
-        }
-    }
+    void AdjustPosToLeftDown(std::vector<Piece>& seq, int& rotate);
 
     //按左下对角线对称
     void symmetrization(std::vector<Piece>& seq) {
@@ -2053,40 +1733,7 @@ private:
 public:
     //TOSEE: 存的时候统一旋转位置放在左下，然后对称放两种。搜索的时候转化到左下就行了，结果再转化过去就行了
     //如何判断需要旋转，如果60%的棋子在左上右上右下，那么需要转换到左下，存的时候先正常存，再对称存一次
-    bool addDSintoBook() {
-        if (DingShiBook == nullptr) {
-            qDebug() << "please first read DingShiBook from local";
-            return false;
-        }
-        auto head = DingShiBook;
-        auto node = historyNode;
-        std::vector<Piece> seq;
-        while (node->parent.lock() != nullptr) {
-            node = node->parent.lock();
-            if (node->branches.size() > 1) {
-                qDebug() << "addDS failed: dingshi can not has other branch";
-                return false;
-            }
-        }
-        node = node->branches[0];
-        while (node != nullptr) {
-            seq.push_back(node->move);
-            if (!node->branches.empty())
-                node = node->branches[0];
-            else
-                break;
-        }
-        if (seq.empty()) {
-            qDebug() << "has no piece";
-            return false;
-        }
-        int rotate = 0;
-        AdjustPosToLeftDown(seq, rotate);//调整到左下
-        bool ret1 = addBranchDS(head, seq);
-        symmetrization(seq);//对称
-        bool ret2 = addBranchDS(head, seq);
-        return ret1 && ret2;
-    }
+    bool addDSintoBook();
 
     void openAIMode(bool open) {
         mMode = open ? AIMode : PlayMode;
@@ -2156,50 +1803,7 @@ public:
         }
     }
 
-    void identifyRegions() {
-        bool visited[19][19];
-        for (auto& r : visited) {
-            for (auto&b : r) {
-                b = false;
-            }
-        }
-        regions.clear();
-        for (int i = 0; i < BOARD_SIZE; ++i) {
-            for (int j = 0; j < BOARD_SIZE; ++j) {
-                if (board[i][j].color != 2 && !visited[i][j]) {
-                    Region region;
-                    region.ownerColor = board[i][j].color;
-                    region.liberties = 0;
-                    std::queue<std::pair<int, int>> q;
-                    q.push({i, j});
-                    visited[i][j] = true;
-
-                    while (!q.empty()) {
-                        auto r = q.front();
-                        int x = r.first;
-                        int y = r.second;
-                        q.pop();
-                        region.points.push_back({x, y});
-
-                        for (int k = 0; k < 4; k++) {
-                            int nx = x + dx[k];
-                            int ny = y + dy[k];
-
-                            if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
-                                if (board[nx][ny].color == region.ownerColor && !visited[nx][ny]) {
-                                    visited[nx][ny] = true;
-                                    q.push({nx, ny});
-                                } else if (board[nx][ny].color == 2) {
-                                    region.liberties++;
-                                }
-                            }
-                        }
-                    }
-                    regions.push_back(region);
-                }
-            }
-        }
-    }
+    void identifyRegions();
 
     void calculateOwnership() {
         for (int i = 0; i < BOARD_SIZE; ++i) {
