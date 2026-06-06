@@ -398,10 +398,8 @@ void Kata::reInitKata(std::shared_ptr<SGFTreeNode> head)
     }
 }
 
-void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
+void Kata::setupBoard(std::shared_ptr<SGFTreeNode> node)
 {
-    info->reset();
-    //根据棋局规则，选择katago规则
     kataGoProcess->write("kgs-rules chinese\n");
     kataGoProcess->waitForFinished(10);
     kataGoProcess->write("komi 7.5\n");
@@ -423,13 +421,17 @@ void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
     }
     std::reverse(pieceList.begin(), pieceList.end());
     for (auto piece : pieceList) {
-        QString str;
-        str = QString("play ") + (piece.color == 0 ? "B " : "W ") + showPiece(piece.row, piece.col) + "\n";
-        //qDebug() << str;
+        QString str = QString("play ") + (piece.color == 0 ? "B " : "W ") + showPiece(piece.row, piece.col) + "\n";
         kataGoProcess->write(str.toLatin1());
         kataGoProcess->waitForFinished(10);
     }
     kataGoProcess->waitForFinished(100);
+}
+
+void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
+{
+    info->reset();
+    setupBoard(node);
     mKatagoOutput.clear();
     kataGoProcess->write("kata-raw-nn 0\n");
     int cnt = 0;
@@ -452,37 +454,8 @@ void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
 
 void Kata::calculateEndScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
 {
-    //judgeBlackWin
     info->reset();
-    //根据棋局规则，选择katago规则
-    kataGoProcess->write("kgs-rules chinese\n");
-    kataGoProcess->waitForFinished(10);
-    kataGoProcess->write("komi 7.5\n");
-    kataGoProcess->waitForFinished(10);
-    kataGoProcess->write("clear_board\n");
-    kataGoProcess->waitForFinished(10);
-    kataGoProcess->write("boardsize 19\n");
-    kataGoProcess->waitForFinished(10);
-    std::vector<Piece> pieceList;
-    auto p = node;
-    while (p != nullptr && p->move.color != -1) {
-        if (isValid(p->move)) {
-            pieceList.push_back(p->move);
-            p = p->parent.lock();
-        }
-        else {
-            qDebug() << "Fatal Error1" << showPiece(p->move);
-        }
-    }
-    std::reverse(pieceList.begin(), pieceList.end());
-    for (auto piece : pieceList) {
-        QString str;
-        str = QString("play ") + (piece.color == 0 ? "B " : "W ") + showPiece(piece.row, piece.col) + "\n";
-        //qDebug() << str;
-        kataGoProcess->write(str.toLatin1());
-        kataGoProcess->waitForFinished(10);
-    }
-    kataGoProcess->waitForFinished(100);
+    setupBoard(node);
     mKatagoOutput.clear();
     kataGoProcess->write("final_score\n");
     int cnt = 0;

@@ -121,6 +121,7 @@ signals:
     void analyzeResultUpdate();
 private:
     void sendCommand(const QString& cmd);
+    void setupBoard(std::shared_ptr<SGFTreeNode> node);
     std::shared_ptr<SGFTreeNode> root;
     QProcess* kataGoProcess;
     QString mKatagoOutput;
