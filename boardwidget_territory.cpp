@@ -1196,7 +1196,7 @@ int cnt = 0;
 for (int i = 0; i < 4; i++) {
 int nx = row + dx[i];
 int ny = col + dy[i];
-if (boarder[nx][ny].color == 2) {
+if (isValid(nx, ny) && boarder[nx][ny].color == 2) {
 cnt++;
 }
 }
