@@ -90,3 +90,7 @@ RESOURCES += \
 LIBS += -L$$PWD/../cvbuild/install/x64/mingw/lib/ -llibopencv_world4100.dll
 INCLUDEPATH += $$PWD/../cvbuild/install/include
 DEPENDPATH += $$PWD/../cvbuild/install/x64/mingw/bin
+
+# 编译后自动复制 OpenCV DLL 到 exe 目录
+OPENCV_DLL = $$PWD/../cvbuild/install/x64/mingw/bin/libopencv_world4100.dll
+QMAKE_POST_LINK += cp $$shell_path($$OPENCV_DLL) $$shell_path($$OUT_PWD/release)
