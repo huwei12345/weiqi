@@ -79,6 +79,9 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    mKataThread->quit();
+    mKataThread->wait();
+    delete mKata;
     delete ui;
     delete mSoftSetting;
     delete recTool;

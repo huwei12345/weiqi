@@ -14,6 +14,11 @@ Kata::Kata()
     isYingYan = false;
 }
 
+Kata::~Kata()
+{
+    delete mYinYanOutputQueue;
+}
+
 Kata::Kata(std::vector<std::vector<Piece> > *board) : mBoard(board)
 {
     mAnalyzeQueue = nullptr;

@@ -96,6 +96,7 @@ class Kata : public QObject
 public:
     Kata();
     Kata(std::vector<std::vector<Piece>> *board);
+    ~Kata();
     void setPaths(const QString &exePath, const QString &modelPath, const QString &configPath);
     int test();
     void parseShowboard(const QString &showboardOutput, std::vector<std::vector<Piece>> &board);
