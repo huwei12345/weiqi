@@ -1,8 +1,6 @@
 ﻿#ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
 
-#include "timecontrol.h"
-
 #include <QString>
 #include <string>
 
@@ -29,8 +27,6 @@ public:
     std::string whitePlayerName;// (白方玩家名字)
     double komi = 7.5; //(贴目，浮动贴目规则)
     int boardSize;// (棋盘大小，如 19x19, 13x13)
-
-    TimeControl timecontrol;
 
     WinLoseRule winLoseRule; //规则
 //  int scoringMethod (得分规则：1. 累积，2. 围地)

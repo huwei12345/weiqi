@@ -1337,14 +1337,6 @@ return false;
 return true;
 }
 
-bool GoBoardWidget::getBelongFiled(const std::set<std::pair<int, int>> &filedLiberties, std::vector<Filed> filedList, int& index) {
-//如果这些气和某些区域相邻，那么判断这个气是否某个区域的眼。
-Q_UNUSED(filedLiberties)
-Q_UNUSED(filedList)
-Q_UNUSED(index)
-return true;
-}
-
 bool GoBoardWidget::floodFill(int row, int col, std::vector<std::vector<bool>> &visited) {
 filedLiberties.clear();
 if (!isValid(row, col)) {
@@ -1563,29 +1555,5 @@ ownership[i][j] = 2;
 }
 regions.clear();
 return true;
-}
-
-void GoBoardWidget::completeBoard(std::vector<std::vector<Piece>> &board, std::vector<std::vector<Piece>> &newBoard) {
-Q_UNUSED(board)
-Q_UNUSED(newBoard)
-//考虑每一片棋的辐射范围
-//形式判断采用补全棋盘的方式，如果是厚势，那么斜45°补全。
-//如果是拆二拆三，采用向下补全。
-//然后调用终局判定函数。
-//吸引力 磁力 辐射
-}
-
-void GoBoardWidget::c() {
-auto newBoard = zeroBoard;
-completeBoard(board, newBoard);
-if (hasCalc == false) {
-calcGame(board, false);
-hasCalc = true;
-}
-else {
-hasCalc = false;
-clearCalcResult();
-return;
-}
 }
 

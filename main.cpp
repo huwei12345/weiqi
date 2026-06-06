@@ -1,8 +1,6 @@
 ﻿#include "mainwindow.h"
-#include "screencapture.h"
 #include <QApplication>
 #include <vector>
-#include <boardwidget.h>
 
 int main(int argc, char *argv[])
 {

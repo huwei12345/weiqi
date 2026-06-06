@@ -25,7 +25,6 @@
 #include "gamesettings.h"
 #include "piece.h"
 #include "sgfparser.h"
-#include "timecontrol.h"
 
 class TreeData {
 public:
@@ -187,7 +186,6 @@ public:
     void getGameResult();
     bool isShuanghuoOrDead(std::vector<std::vector<Piece>> &boarder, std::shared_ptr<Filed> filed, std::vector<std::shared_ptr<Filed>>& winResult, std::vector<std::shared_ptr<Filed>>& loseResult, std::vector<std::shared_ptr<Filed>>& balanceResult);
     void getFiledAndInner(std::shared_ptr<Filed> filed, std::vector<std::vector<std::shared_ptr<Filed>>> &indexMap);
-    bool getBelongFiled(const std::set<std::pair<int, int>> &filedLiberties, std::vector<Filed> filedList, int& index);
     int countCapturedStones2(int color);
     bool bfs(int x, int y, int color, std::set<std::pair<int, int>>& group, std::set<std::pair<int, int>>& liberties, std::set<std::pair<int, int>>& eyes);
     void clearCalcResult();
@@ -199,8 +197,6 @@ public:
     void calculateOwnership();
     bool r();
     bool v();
-    void completeBoard(std::vector<std::vector<Piece>> &board, std::vector<std::vector<Piece>> &newBoard);
-    void c();
 
     // ========== AI ==========
     void putAIPiece(Piece* piece);

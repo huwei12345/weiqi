@@ -232,7 +232,6 @@ else {
 qDebug() << "not allow put ";
 return false;
 }
-return true;
 }
 
 void GoBoardWidget::putPiece(int row, int col, int color, std::vector<std::vector<Piece>>& boarder) {
@@ -254,7 +253,6 @@ else {
 qDebug() << "not allow put ";
 return false;
 }
-return true;
 }
 
 void GoBoardWidget::delPiece(int row, int col) {

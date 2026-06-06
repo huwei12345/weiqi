@@ -16,7 +16,6 @@ CONFIG += c++14
 #LIBS += -lopencv_world4100
 
 SOURCES += \
-    MyProtocolStream.cpp \
     aboutdialog.cpp \
     boardwidget.cpp \
     boardwidget_paint.cpp \
@@ -27,7 +26,6 @@ SOURCES += \
     deepanalyzedialog.cpp \
     dingshishow.cpp \
     dingshishowwidget.cpp \
-    gameresearch.cpp \
     gamesettings.cpp \
     helppage.cpp \
     imagerecognition.cpp \
@@ -36,24 +34,19 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     piece.cpp \
-    screencapture.cpp \
-    screenshot.cpp \
     settingpage.cpp \
     sgfparser.cpp \
     threadsafequeue.cpp \
-    timecontrol.cpp \
     winratebar.cpp \
     winrategraph.cpp
 
 HEADERS += \
-    MyProtocolStream.h \
     aboutdialog.h \
     boardwidget.h \
     choosestepdialog.h \
     deepanalyzedialog.h \
     dingshishow.h \
     dingshishowwidget.h \
-    gameresearch.h \
     gamesettings.h \
     helppage.h \
     imagerecognition.h \
@@ -61,12 +54,9 @@ HEADERS += \
     kata.h \
     mainwindow.h \
     piece.h \
-    screencapture.h \
-    screenshot.h \
     settingpage.h \
     sgfparser.h \
     threadsafequeue.h \
-    timecontrol.h \
     winratebar.h \
     winrategraph.h
 
