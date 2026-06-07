@@ -6,7 +6,7 @@ void GoBoardWidget::paintAIAnalyze(QPainter& painter, int gridSize) {
 QPen penold = painter.pen();
 int row = 0;
 int col = 0;
-int margin = 30;
+int margin = 40;
 QBrush oldbrush = painter.brush();
 for (auto r : mCurrentAnalyze.infoMoveList) {
 if (r.order == 0) {
@@ -101,7 +101,7 @@ painter.setBrush(oldbrush);
 
 void GoBoardWidget::updateVirtualMoveLabel(QPainter& painter, int gridSize, std::vector<std::vector<Piece>>& virtualBoard) {
 QPen penold = painter.pen();
-int margin = 30;
+int margin = 40;
 QString text;
 for (int i = 0; i < BOARDWIDTH; i++) {
 for (int j = 0; j < BOARDWIDTH; j++) {
@@ -145,7 +145,7 @@ void GoBoardWidget::updateMoveLabel(QPainter& painter, int gridSize) {
 if (historyNode == nullptr) {
 return;
 }
-int margin = 30;
+int margin = 40;
 QString text;
 int count = 5;
 SGFTreeNode* node = historyNode.get();
@@ -216,7 +216,7 @@ painter.setPen(penold);
 
 void GoBoardWidget::updateTrySeq(QPainter& painter, int gridSize) {
 QPen penold = painter.pen();
-int margin = 30;
+int margin = 40;
 QString text;
 std::set<std::pair<int, int>> st;
 for (int i = seqIndex; i >= 0; i--) {
@@ -267,36 +267,52 @@ QPainter painter(this);
 painter.setRenderHint(QPainter::Antialiasing);
 
 int boardSize = 19;
-int margin = 30;
-int gridSize = (width() - 2 * margin) / boardSize;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / (boardSize - 1);
+int boardPixel = gridSize * (boardSize - 1);
 
-// 绘制棋盘背景
-painter.fillRect(margin, margin, width() - 2 * margin, height() - 2 * margin, QColor(255, 223, 186));
+// 绘制棋盘背景（带木纹感的暖色）
+painter.fillRect(0, 0, width(), height(), QColor(43, 43, 43));
+painter.fillRect(margin - 8, margin - 8, boardPixel + 16, boardPixel + 16, QColor(210, 175, 120));
+painter.fillRect(margin - 4, margin - 4, boardPixel + 8, boardPixel + 8, QColor(222, 188, 135));
 
 // 绘制棋盘线条
 QPen pen;
-pen.setColor(Qt::black);
-pen.setWidth(2);
+pen.setColor(QColor(60, 40, 20));
+pen.setWidth(1);
 painter.setPen(pen);
 for (int i = 0; i < boardSize; ++i) {
-painter.drawLine(margin + gridSize * i, margin, margin + gridSize * i, height() - margin * 2 - 10);
-painter.drawLine(margin, margin + gridSize * i, width() - margin * 2 - 10, margin + gridSize * i);
+// 竖线
+painter.drawLine(margin + gridSize * i, margin, margin + gridSize * i, margin + boardPixel);
+// 横线
+painter.drawLine(margin, margin + gridSize * i, margin + boardPixel, margin + gridSize * i);
+}
+// 边框加粗
+QPen borderPen(QColor(60, 40, 20), 2);
+painter.setPen(borderPen);
+painter.drawRect(margin, margin, boardPixel, boardPixel);
+
+// 绘制星位（天元 + 4 角星 + 4 边星）
+QBrush starBrush(QColor(60, 40, 20));
+painter.setBrush(starBrush);
+painter.setPen(Qt::NoPen);
+int starPoints[][2] = {{3,3},{3,9},{3,15},{9,3},{9,9},{9,15},{15,3},{15,9},{15,15}};
+for (auto& sp : starPoints) {
+painter.drawEllipse(QPoint(margin + sp[1] * gridSize, margin + sp[0] * gridSize), 3, 3);
 }
 
-// 标注棋盘线数字字母
+// 标注棋盘线坐标
 QFont font = painter.font();
-font.setPointSize(10);
+font.setPointSize(9);
+font.setBold(false);
 painter.setFont(font);
+QPen coordPen(QColor(120, 90, 50));
+painter.setPen(coordPen);
 for (int i = 0; i < boardSize; ++i) {
-int x = margin + gridSize * i + gridSize / 2 - 20;
-int y = margin - 10;
-painter.drawText(x, y, colToChar(i));
-}
-for (int i = 0; i < boardSize; ++i) {
-int x = margin - 25;
-int y = margin + gridSize * i + gridSize / 2 - 15;
-if (i >= 0)
-painter.drawText(x, y, QString::number(19 - i));
+int x = margin + gridSize * i;
+painter.drawText(x - 4, margin - 14, colToChar(i));
+int y = margin + gridSize * i;
+painter.drawText(margin - 28, y + 4, QString::number(boardSize - i));
 }
 
 // 绘制AI分析
@@ -454,8 +470,8 @@ undo();
 } else if (event->key() == Qt::Key_X && event->modifiers() == Qt::ControlModifier) {
 redo();
 } else if (event->key() == Qt::Key_E && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -466,8 +482,8 @@ return;
 qDebug() << showPiece(row, col, 2) << " is BEye ? " << isEye(row, col, 0);
 qDebug() << showPiece(row, col, 2) << " is WEye ? " << isEye(row, col, 1);
 } else if (event->key() == Qt::Key_R && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -481,8 +497,8 @@ qDebug() << "please open TryMode";
 return;
 }
 bool isBlack = (event->key() == Qt::Key_B);
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -513,8 +529,8 @@ return;
 deleteSGFTreeItem(item);
 repaint();
 } else if (event->key() == Qt::Key_J && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -551,8 +567,8 @@ return;
 }
 repaint();
 } else if (event->key() == Qt::Key_Y && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -572,8 +588,8 @@ qDebug() << "error";
 }
 }
 else if (event->key() == Qt::Key_H && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -581,8 +597,8 @@ if (board[row][col].color != 2) {
 qDebug() << canbeZhengzi(board, row, col);
 }
 } else if (event->key() == Qt::Key_M && event->modifiers() == Qt::ControlModifier) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - margin) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - margin) / (float)gridSize);
@@ -749,8 +765,8 @@ calcGame(newBoard, true);
 }
 
 void GoBoardWidget::onLeftClickTry(QMouseEvent *event) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 int row = std::round((float)(event->y() - margin) / (float)gridSize);
 int col = std::round((float)(event->x() - margin) / (float)gridSize);
 if (!isValid(row, col)) {
@@ -790,8 +806,8 @@ if (mForbidPut == true) {
 qDebug() << "wait Opponent";
 return false;
 }
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 Piece piece;
 piece.row = std::round((float)(event->y() - margin) / (float)gridSize);
 piece.col = std::round((float)(event->x() - margin) / (float)gridSize);
@@ -813,8 +829,8 @@ return ret;
 }
 
 void GoBoardWidget::onRightClick(QMouseEvent *event) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 int row = std::round((float)(event->y() - margin) / (float)gridSize);
 int col = std::round((float)(event->x() - margin) / (float)gridSize);
 if (!isValid(row, col)) {
@@ -857,8 +873,8 @@ emit getAIPiece(historyNode->move, getCurrentPlayer());
 }
 
 void GoBoardWidget::mouseMoveEvent(QMouseEvent *event) {
-int margin = 30;
-int gridSize = (width() - 2 * margin) / 19;
+int margin = 40;
+int gridSize = (width() - 2 * margin) / 18;
 
 int row = std::round((float)(event->y() - margin) / (float)gridSize);
 int col = std::round((float)(event->x() - margin) / (float)gridSize);
