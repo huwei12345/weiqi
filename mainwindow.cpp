@@ -267,6 +267,155 @@ MainWindow::MainWindow(QWidget *parent)
         QDialogButtonBox QPushButton {
             min-width: 60px;
         }
+
+        /* ===== 补充：QToolBox（鹰眼对话框） ===== */
+        QToolBox {
+            background-color: #2b2b2b;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+        QToolBox::tab {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 6px 12px;
+            margin-bottom: 2px;
+        }
+        QToolBox::tab:selected {
+            background-color: #4a9eff;
+            color: #ffffff;
+            border-color: #4a9eff;
+        }
+        QToolBox::tab:hover {
+            background-color: #4a6a8a;
+        }
+
+        /* ===== 补充：QFontComboBox（设置页） ===== */
+        QFontComboBox {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 3px 6px;
+        }
+        QFontComboBox:hover {
+            border-color: #4a9eff;
+        }
+        QFontComboBox::drop-down {
+            border: none;
+        }
+        QFontComboBox QAbstractItemView {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            selection-background-color: #4a9eff;
+            selection-color: #ffffff;
+        }
+
+        /* ===== 补充：QComboBox 下拉列表 ===== */
+        QComboBox QAbstractItemView {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            selection-background-color: #4a9eff;
+            selection-color: #ffffff;
+        }
+
+        /* ===== 补充：QToolTip ===== */
+        QToolTip {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+
+        /* ===== 补充：QCheckBox ===== */
+        QCheckBox {
+            color: #d4d4d4;
+            spacing: 6px;
+        }
+        QCheckBox::indicator {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background-color: #2b2b2b;
+        }
+        QCheckBox::indicator:checked {
+            background-color: #4a9eff;
+            border-color: #4a9eff;
+        }
+        QCheckBox::indicator:hover {
+            border-color: #4a9eff;
+        }
+
+        /* ===== 补充：QSpinBox ===== */
+        QSpinBox {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+        QSpinBox:focus {
+            border-color: #4a9eff;
+        }
+        QSpinBox::up-button, QSpinBox::down-button {
+            background-color: #3c3f41;
+            border: none;
+            width: 16px;
+        }
+        QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+            background-color: #4a6a8a;
+        }
+
+        /* ===== 补充：QChartView ===== */
+        QChartView {
+            background-color: #2b2b2b;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+
+        /* ===== 补充：QGraphicsView ===== */
+        QGraphicsView {
+            background-color: #2b2b2b;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+
+        /* ===== 对话框标题样式 ===== */
+        QLabel#dialogTitle, QLabel[dialogTitle="true"] {
+            font-size: 16px;
+            font-weight: bold;
+            color: #e0e0e0;
+            padding: 8px 0;
+        }
+
+        /* ===== 分析面板样式 ===== */
+        QWidget#analyzePanel {
+            border-right: 1px solid #444;
+            padding: 4px;
+        }
+        QLabel#winRateLabel, QLabel#terrLabel_name, QLabel#calcLabel_name {
+            font-size: 11px;
+            color: #888;
+            padding: 1px 4px;
+        }
+        QLabel#winLabel, QLabel#terrLabel, QLabel#calcLabel {
+            font-size: 12px;
+            color: #e0e0e0;
+            font-weight: bold;
+            padding: 1px 4px;
+        }
+
+        /* ===== 分隔线 ===== */
+        QFrame[frameShape="4"],
+        QFrame[frameShape="5"] {
+            color: #555;
+            max-height: 1px;
+        }
     )");
 
     goWidget = new GoBoardWidget(this);
@@ -282,6 +431,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->mainSplitter->setStretchFactor(1, 1);  // 棋盘拉伸
     ui->mainSplitter->setStretchFactor(2, 0);  // 右侧面板不拉伸
     goWidget->setUITree(ui->pieceTree);
+    // 右侧面板：棋谱树占 3/4，备注区占 1/4
+    ui->rightPanelLayout->setStretch(0, 3);
+    ui->rightPanelLayout->setStretch(1, 1);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);
     ui->toolButton_4->setChecked(false);

@@ -11,11 +11,11 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>分析</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
-    <widget class="QLabel" name="label">
+    <widget class="QLabel" name="dialogTitle">
      <property name="font">
       <font>
        <pointsize>16</pointsize>
@@ -44,8 +44,8 @@
         <height>469</height>
        </rect>
       </property>
-      <attribute name="label">
-       <string>Page 1</string>
+      <attribute name="dialogTitle">
+       <string>黑方</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout">
        <item>
@@ -90,8 +90,8 @@
         <height>469</height>
        </rect>
       </property>
-      <attribute name="label">
-       <string>Page 2</string>
+      <attribute name="dialogTitle">
+       <string>白方</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <item>

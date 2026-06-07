@@ -416,9 +416,6 @@
        <bool>false</bool>
       </property>
       <widget class="QWidget" name="analyzePanel" native="true">
-       <property name="styleSheet">
-        <string>border-right: 1px solid #555;</string>
-       </property>
        <layout class="QVBoxLayout" name="verticalLayout">
         <property name="spacing">
          <number>4</number>
@@ -563,12 +560,12 @@
          <widget class="QTreeWidget" name="pieceTree">
           <column>
            <property name="text">
-            <string>point</string>
+            <string>落子</string>
            </property>
           </column>
           <column>
            <property name="text">
-            <string>moveNum</string>
+            <string>手数</string>
            </property>
           </column>
          </widget>

@@ -31,7 +31,7 @@
     </spacer>
    </item>
    <item>
-    <widget class="QLabel" name="label">
+    <widget class="QLabel" name="dialogTitle">
      <property name="font">
       <font>
        <pointsize>14</pointsize>
