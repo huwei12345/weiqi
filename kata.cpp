@@ -187,26 +187,30 @@ void Kata::getAIPiece(Piece nowPiece, int color) {
     sendCommand(playCmd);
     // 清空缓冲区，准备接收 genmove 响应
     mKatagoOutput.clear();
-    QString genmoveCmd = (color == 0) ? "genmove black" : "genmove white";
-    sendCommand(genmoveCmd);
-    // 等待 GTP 响应（以 "\n\n" 结尾），最多 30 秒
+    // 发送 genmove 命令
+    QString genmoveCmd = (color == 0) ? "genmove black\n" : "genmove white\n";
+    kataGoProcess->write(genmoveCmd.toLatin1());
+    // 用 waitForFinished 轮询等待响应（它会处理事件，触发 readyRead 信号）
     int cnt = 0;
     while (cnt < 300) {
         if (mKatagoOutput.contains("\n\n")) {
             break;
         }
-        kataGoProcess->waitForReadyRead(100);
+        kataGoProcess->waitForFinished(100);
         cnt++;
     }
-    // 从输出中提取 GTP 响应（= 后面的内容）
+    qDebug() << "genmove raw output:" << mKatagoOutput;
+    // 从输出中提取 GTP 响应：格式为 "= MOVE\r\n" 或 "= MOVE\n"
     QString response;
-    QStringList lines = mKatagoOutput.split("\n", QString::SkipEmptyParts);
+    QStringList lines = mKatagoOutput.split(QRegExp("[\r\n]+"), QString::SkipEmptyParts);
     for (const QString& line : lines) {
-        if (line.startsWith("=") && !line.startsWith("info")) {
-            response = line.mid(1).trimmed();
+        QString trimmed = line.trimmed();
+        if (trimmed.startsWith("=") && !trimmed.startsWith("info")) {
+            response = trimmed.mid(1).trimmed();
             break;
         }
     }
+    qDebug() << "parsed response:" << response;
     if (!response.isEmpty() && response != "resign" && response != "pass") {
         Piece* newPiece = new Piece;
         newPiece->load(response);
@@ -226,7 +230,7 @@ void Kata::getAIPiece(Piece nowPiece, int color) {
         emit aiStatus("AI 认输");
         emit getAIPieceSuccess(nullptr);
     } else {
-        emit aiStatus("AI 响应超时");
+        emit aiStatus(QString("AI 响应超时 (输出: %1)").arg(mKatagoOutput.left(50)));
         emit getAIPieceSuccess(nullptr);
     }
 }
