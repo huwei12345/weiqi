@@ -475,6 +475,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(goWidget, &GoBoardWidget::ChoosePieceNow, mChooseDialog, &ChooseStepDialog::ChoosePieceNow);
     connect(mChooseDialog, &ChooseStepDialog::closed, this, &MainWindow::onChooseDialogClosed);
     connect(mChooseDialog, &ChooseStepDialog::dingshiListshow, this, &MainWindow::dingshiListshow);
+    connect(goWidget, &GoBoardWidget::josekiFeedback, this, [this](const QString& msg) {
+        ui->statusLabel->setText(msg);
+    });
 }
 
 MainWindow::~MainWindow()
@@ -803,8 +806,8 @@ void MainWindow::dingshiListshow(QString str)
 {
     std::vector<Piece> pieceList = deserial(str);
     std::vector<std::vector<Piece>> ans;
-    goWidget->remember4(pieceList ,ans);
-    goWidget->showNextNStep2(ans);
+    goWidget->searchJosekiOneLevel(pieceList, ans);
+    goWidget->displayJosekiResults(ans);
 }
 
 std::vector<Piece> MainWindow::deserial(const QString& str) {
@@ -910,7 +913,7 @@ void MainWindow::on_actionnextStep_triggered()
     int row = 19 - tmp.toInt();
     qDebug() << "input: row " << row << " col " << col << " " << showPiece(row, col);
     std::vector<std::vector<Piece>> ans;
-    goWidget->remember(row, col, ans);
+    goWidget->searchJosekiByBoard(row, col, ans);
 }
 
 

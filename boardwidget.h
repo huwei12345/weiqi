@@ -227,31 +227,31 @@ public:
     // ========== 定式系统 ==========
     bool loadDingShiBook(const std::string &filename);
     bool storeDingShiBook(std::string &filename);
-    void getSeq(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
-    void getEverySeq2(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color);
-    void reverseList(std::vector<std::vector<Piece>>& pieceSeqList);
-    void getSeq2(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
-    void remember(int row, int col, std::vector<std::vector<Piece>>& ans) { remember(board, row, col, currentPlayer, mStepN, ans); }
-    void remember(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
-    void remember2(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
-    void rememberImpl(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res, bool showResult);
-    void remember5(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res);
-    void remember3(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
-    void remember4(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res);
+    void searchJosekiByBoard(int row, int col, std::vector<std::vector<Piece>>& ans) { searchJosekiByBoard(board, row, col, currentPlayer, mStepN, ans); }
+    void searchJosekiByBoard(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
+    void searchJosekiByBoardQuiet(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
+    void searchJosekiByHistory(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
+    void searchJosekiOneLevel(std::vector<Piece> seqList, std::vector<std::vector<Piece>>& res);
+    void searchJosekiOneLevelFromBoard(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& res);
     void showXuanDian();
     void clearXuanDian();
     void showXuanDianGraph();
     void setSearchStep(int step) { mStepN = step; }
-    void getNextStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
-    void getNextOneLevelStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, std::vector<std::vector<Piece>>& res);
-    void dfs(std::shared_ptr<SGFTreeNode> node, int stepN, std::vector<std::vector<Piece>> &res, std::vector<Piece> vec);
-    void showNextNStep(std::vector<std::vector<Piece>> &res);
-    void showNextNStep2(std::vector<std::vector<Piece>> &res);
+    void displayJosekiResults(std::vector<std::vector<Piece>> &res);
     void showInVirtualPiece(std::vector<std::vector<Piece>> &res, int index);
     void showXuanDianPiece(std::vector<std::vector<Piece>> &res);
     bool addDSintoBook();
 
 private:
+    void searchJosekiImpl(std::vector<std::vector<Piece>> &boarder, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res, bool showResult);
+    void getNextStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, int row, int col, int color, int stepN, std::vector<std::vector<Piece>>& res);
+    void getNextOneLevelStep(std::vector<Piece> & pieceSeq, std::shared_ptr<SGFTreeNode>& book, std::vector<std::vector<Piece>>& res);
+    void dfs(std::shared_ptr<SGFTreeNode> node, int stepN, std::vector<std::vector<Piece>> &res, std::vector<Piece> vec);
+    void generateMoveOrderings(std::vector<std::vector<Piece>> &boarder, std::vector<std::vector<Piece>>& pieceSeqList, int color);
+    void generateOrderingRecursive(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
+    void generateOrderingWithHandicap(std::vector<Piece> pieceSeq, int index, std::vector<std::vector<Piece>>& res, std::vector<Piece> cur, int curColor, std::set<int> st);
+    void reverseList(std::vector<std::vector<Piece>>& pieceSeqList);
+
     void adjustColor(std::vector<std::vector<Piece>>& seqList);
     void adjustColor(std::vector<Piece>& seqList);
     void AdjustPosToLeftDown(std::vector<Piece>& seq, int& rotate);
@@ -266,6 +266,7 @@ signals:
     void getAIPiece(Piece piece, int color);
     void putOnePiece(Piece piece);
     void ChoosePieceNow(Piece piece);
+    void josekiFeedback(const QString& message);
 
     // ========== 成员变量 ==========
 public:

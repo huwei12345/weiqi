@@ -479,7 +479,7 @@ QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - my) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - mx) / (float)gridSize);
 std::vector<std::vector<Piece>> ans;
-remember(board, row, col, currentPlayer, mStepN, ans);
+searchJosekiByBoard(board, row, col, currentPlayer, mStepN, ans);
 } else if (event->key() == Qt::Key_T && event->modifiers() == Qt::ControlModifier) {
 passOnePiece();
 } else if ((event->key() == Qt::Key_B || event->key() == Qt::Key_W) && event->modifiers() == Qt::ControlModifier) {
@@ -532,7 +532,7 @@ QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - my) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - mx) / (float)gridSize);
 closeVirtualStep();
-remember2(board, row, col, currentPlayer, mStepN, mVirtualAns);
+searchJosekiByBoardQuiet(board, row, col, currentPlayer, mStepN, mVirtualAns);
 if (mVirtualAns.size() != 0) {
 mVirtualOpen = true;
 mVirtualMax = mVirtualAns.size();
@@ -609,7 +609,7 @@ QPoint mousePos = this->mapFromGlobal(QCursor::pos());
 int row = std::round((float)(mousePos.y() - my) / (float)gridSize);
 int col = std::round((float)(mousePos.x() - mx) / (float)gridSize);
 std::vector<std::vector<Piece>> ans;
-remember3(board, row, col, currentPlayer, mStepN, ans);
+searchJosekiByHistory(board, row, col, currentPlayer, mStepN, ans);
 } else if (event->key() == Qt::Key_N && event->modifiers() == Qt::ControlModifier) {
 if (mVirtualOpen) {
 clearXuanDian();
