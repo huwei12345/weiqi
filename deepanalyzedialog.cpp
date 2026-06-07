@@ -18,12 +18,16 @@ DeepAnalyzeDialog::~DeepAnalyzeDialog()
 void DeepAnalyzeDialog::setAnalysisData(const QList<MoveAnalysis>& analysis)
 {
     mAnalysis = analysis;
+    qDebug() << "DeepAnalyzeDialog::setAnalysisData - 数据量:" << mAnalysis.size();
     if (mAnalysis.isEmpty()) {
+        ui->blackAgreementLabel->setText("无分析数据");
+        ui->whiteAgreementLabel->setText("无分析数据");
         return;
     }
     buildBlackTab();
     buildWhiteTab();
     buildWinRateChart();
+    qDebug() << "DeepAnalyzeDialog::setAnalysisData - 图表构建完成";
 }
 
 DeepAnalyzeDialog::ColorStats DeepAnalyzeDialog::computeStats(int color)

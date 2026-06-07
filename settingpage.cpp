@@ -29,23 +29,54 @@ QString SettingPage::kataConfigPath() const
     return ui->lineEdit_kataConfig->text();
 }
 
+static QString configFilePath()
+{
+    // 优先使用程序同目录下的 config.json
+    QString appDir = QCoreApplication::applicationDirPath();
+    QString localConfig = appDir + "/config.json";
+    if (QFile::exists(localConfig)) {
+        return localConfig;
+    }
+    // 回退到源码目录
+    return "G:/weiqi/config.json";
+}
+
 void SettingPage::loadSettings()
 {
-    QSettings settings("weiqi", "weiqi");
-    QString defaultExe = "D:/download/katago-v1.15.3-eigen-windows-x64/katago.exe";
-    QString defaultModel = "D:/download/katago-v1.15.3-eigen-windows-x64/kata1-b10c128-s41138688-d27396855.txt.gz";
-    QString defaultConfig = "D:/download/katago-v1.15.3-eigen-windows-x64/default_gtp.cfg";
-    ui->lineEdit_kataExe->setText(settings.value("kata/exePath", defaultExe).toString());
-    ui->lineEdit_kataModel->setText(settings.value("kata/modelPath", defaultModel).toString());
-    ui->lineEdit_kataConfig->setText(settings.value("kata/configPath", defaultConfig).toString());
+    QString path = configFilePath();
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly)) {
+        QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+        file.close();
+        QJsonObject root = doc.object();
+        QJsonObject kata = root["katago"].toObject();
+        ui->lineEdit_kataExe->setText(kata["exePath"].toString());
+        ui->lineEdit_kataModel->setText(kata["modelPath"].toString());
+        ui->lineEdit_kataConfig->setText(kata["configPath"].toString());
+    } else {
+        // 配置文件不存在，使用默认值
+        ui->lineEdit_kataExe->setText("D:/download/katago-v1.15.3-eigen-windows-x64/katago.exe");
+        ui->lineEdit_kataModel->setText("D:/download/katago-v1.15.3-eigen-windows-x64/kata1-b10c128-s41138688-d27396855.txt.gz");
+        ui->lineEdit_kataConfig->setText("D:/download/katago-v1.15.3-eigen-windows-x64/default_gtp.cfg");
+    }
 }
 
 void SettingPage::saveSettings()
 {
-    QSettings settings("weiqi", "weiqi");
-    settings.setValue("kata/exePath", ui->lineEdit_kataExe->text());
-    settings.setValue("kata/modelPath", ui->lineEdit_kataModel->text());
-    settings.setValue("kata/configPath", ui->lineEdit_kataConfig->text());
+    QJsonObject kata;
+    kata["exePath"] = ui->lineEdit_kataExe->text();
+    kata["modelPath"] = ui->lineEdit_kataModel->text();
+    kata["configPath"] = ui->lineEdit_kataConfig->text();
+
+    QJsonObject root;
+    root["katago"] = kata;
+
+    QString path = configFilePath();
+    QFile file(path);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+    }
 }
 
 void SettingPage::on_buttonBox_accepted()
@@ -60,4 +91,3 @@ void SettingPage::on_buttonBox_rejected()
     loadSettings();
     hide();
 }
-

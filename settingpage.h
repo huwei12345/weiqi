@@ -3,6 +3,10 @@
 
 #include <QWidget>
 #include <QSettings>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QFile>
+#include <QDir>
 
 namespace Ui {
 class SettingPage;
