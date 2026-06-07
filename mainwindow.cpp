@@ -478,6 +478,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(goWidget, &GoBoardWidget::josekiFeedback, this, [this](const QString& msg) {
         ui->statusLabel->setText(msg);
     });
+    connect(goWidget, &GoBoardWidget::moveChanged, this, [this](int moveNum) {
+        ui->horizontalSlider->setValue(moveNum);
+    });
 }
 
 MainWindow::~MainWindow()
@@ -603,8 +606,6 @@ void MainWindow::on_toolButton_2_clicked()
 
 void MainWindow::on_horizontalSlider_valueChanged(int value)
 {
-    int currentValue = ui->horizontalSlider->value();
-    qDebug() << "from " << currentValue << "jumpto " << value;
     goWidget->jumptoPiece(value);
 }
 
@@ -622,8 +623,7 @@ void MainWindow::on_End_clicked()
 void MainWindow::on_leftOne_clicked()
 {
     int currentValue = ui->horizontalSlider->value() - 1;
-    if (currentValue >= 0 && currentValue <= goWidget->allNumber) {
-        qDebug() << "from " << ui->horizontalSlider->value() << "jumpto " << currentValue;
+    if (currentValue >= 0) {
         ui->horizontalSlider->setValue(currentValue);
     }
 }
@@ -631,8 +631,7 @@ void MainWindow::on_leftOne_clicked()
 void MainWindow::on_rightOne_clicked()
 {
     int currentValue = ui->horizontalSlider->value() + 1;
-    if (currentValue >= 0 && currentValue <= goWidget->allNumber) {
-        qDebug() << "from " << ui->horizontalSlider->value() << "jumpto " << currentValue;
+    if (currentValue <= goWidget->allNumber) {
         ui->horizontalSlider->setValue(currentValue);
     }
 }
@@ -640,8 +639,7 @@ void MainWindow::on_rightOne_clicked()
 void MainWindow::on_leftFive_clicked()
 {
     int currentValue = ui->horizontalSlider->value() - 5;
-    if (currentValue >= 0 && currentValue <= goWidget->allNumber) {
-        qDebug() << "from " << ui->horizontalSlider->value() << "jumpto " << currentValue;
+    if (currentValue >= 0) {
         ui->horizontalSlider->setValue(currentValue);
     }
 }
@@ -649,8 +647,7 @@ void MainWindow::on_leftFive_clicked()
 void MainWindow::on_rightFive_clicked()
 {
     int currentValue = ui->horizontalSlider->value() + 5;
-    if (currentValue >= 0 && currentValue <= goWidget->allNumber) {
-        qDebug() << "from " << ui->horizontalSlider->value() << "jumpto " << currentValue;
+    if (currentValue <= goWidget->allNumber) {
         ui->horizontalSlider->setValue(currentValue);
     }
 }

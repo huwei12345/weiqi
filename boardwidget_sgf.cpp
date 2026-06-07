@@ -160,34 +160,37 @@ pieceTree->setCurrentItem(item);
 }
 
 void GoBoardWidget::redo() {
-if (mTryMode == true) {
-redoTry();
-return;
-}
-if (root == nullptr) {
-return;
-}
-if (historyNode == nullptr) {
-historyNode = root;
-board = historyNode->boardHistory;
-setCurrentPlayer(BLACK);
-qDebug() << "redo " << historyNode->moveNum << " board " << board.size();
-repaint();
-return;
-}
-if (historyNode->branches.size() == 0) {
-qDebug() << "can not redo";
-repaint();
-return;
-}
-qDebug() << "before redo " << historyNode->moveNum;
-historyNode = historyNode->branches[0];
-board = historyNode->boardHistory;
-swapCurrentPlayer();
-qDebug() << "after redo " << historyNode->moveNum;
-QTreeWidgetItem* item = treeItemMap[historyNode];
-pieceTree->setCurrentItem(item);
-repaint();
+    if (mTryMode) {
+        redoTry();
+        return;
+    }
+    if (root == nullptr) {
+        return;
+    }
+    if (historyNode == nullptr) {
+        historyNode = root;
+        board = historyNode->boardHistory;
+        setCurrentPlayer(BLACK);
+        repaint();
+        emit moveChanged(0);
+        return;
+    }
+    if (historyNode->branches.empty()) {
+        return;
+    }
+    // 选择分支：优先用 mActiveBranchIndex，超出范围时回退到 0
+    int idx = mActiveBranchIndex;
+    if (idx >= (int)historyNode->branches.size()) {
+        idx = 0;
+    }
+    historyNode = historyNode->branches[idx];
+    mActiveBranchIndex = 0; // 重置，下一次 redo 默认走主分支
+    board = historyNode->boardHistory;
+    swapCurrentPlayer();
+    QTreeWidgetItem* item = treeItemMap[historyNode];
+    pieceTree->setCurrentItem(item);
+    repaint();
+    emit moveChanged(historyNode->moveNum);
 }
 
 // 删除SGF树节点：递归删除所有子节点，更新父节点和当前状态

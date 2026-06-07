@@ -267,6 +267,7 @@ signals:
     void putOnePiece(Piece piece);
     void ChoosePieceNow(Piece piece);
     void josekiFeedback(const QString& message);
+    void moveChanged(int moveNum);
 
     // ========== 成员变量 ==========
 public:
@@ -274,6 +275,7 @@ public:
     std::vector<std::vector<Piece>> board;
     std::map<std::string, std::string> setupInfo;
     int allNumber;
+    int mActiveBranchIndex = 0;
     int mStepN;
     bool mTryMode;
     PutPieceType mPutPieceType;

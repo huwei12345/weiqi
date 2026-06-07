@@ -624,6 +624,10 @@ clearXuanDian();
 else {
 showXuanDianGraph();
 }
+} else if (event->key() == Qt::Key_Left && event->modifiers() == Qt::NoModifier) {
+undo();
+} else if (event->key() == Qt::Key_Right && event->modifiers() == Qt::NoModifier) {
+redo();
 }
 }
 

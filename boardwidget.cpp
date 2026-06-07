@@ -332,23 +332,26 @@ repaint();
 }
 
 void GoBoardWidget::jumptoPiece(std::shared_ptr<SGFTreeNode> node) {
-if (historyNode != nullptr) {
-qDebug() << "before jump " << historyNode->moveNum;
-}
-if (node == nullptr) {
-qDebug() << "can not jump to ";
-return;
-}
-if (historyNode == node) {
-return;
-}
-historyNode = node;
-board = historyNode->boardHistory;
-swapCurrentPlayer();
-qDebug() << "jump " << historyNode->moveNum << " board " << board.size();
-QTreeWidgetItem* item = treeItemMap[historyNode];
-pieceTree->setCurrentItem(item);
-repaint();
+    if (node == nullptr || node == historyNode) {
+        return;
+    }
+    historyNode = node;
+    board = historyNode->boardHistory;
+    // 记录该节点在父分支中的 index
+    auto p = historyNode->parent.lock();
+    if (p) {
+        for (size_t i = 0; i < p->branches.size(); i++) {
+            if (p->branches[i] == historyNode) {
+                mActiveBranchIndex = i;
+                break;
+            }
+        }
+    }
+    swapCurrentPlayer();
+    QTreeWidgetItem* item = treeItemMap[historyNode];
+    pieceTree->setCurrentItem(item);
+    repaint();
+    emit moveChanged(historyNode->moveNum);
 }
 
 std::shared_ptr<SGFTreeNode> GoBoardWidget::jumptoPiece(int index) {
@@ -383,74 +386,71 @@ repaint();
 }
 
 void GoBoardWidget::undo() {
-if (mTryMode == true) {
-undoTry();
-return;
-}
-if (historyNode == nullptr) {
-return;
-}
-qDebug() << "before undo " << historyNode->moveNum;
-auto p = historyNode->parent.lock();
-if (p == nullptr) {
-historyNode = nullptr;
-board = zeroBoard;
-setCurrentPlayer(BLACK);
-qDebug() << "can not undo";
-repaint();
-return;
-}
-historyNode = p;
-board = historyNode->boardHistory;
-swapCurrentPlayer();
-qDebug() << "undo " << historyNode->moveNum;
-QTreeWidgetItem* item = treeItemMap[historyNode];
-pieceTree->setCurrentItem(item);
-repaint();
+    if (mTryMode) {
+        undoTry();
+        return;
+    }
+    if (historyNode == nullptr) {
+        return;
+    }
+    auto p = historyNode->parent.lock();
+    if (p == nullptr) {
+        historyNode = nullptr;
+        board = zeroBoard;
+        setCurrentPlayer(BLACK);
+        repaint();
+        emit moveChanged(0);
+        return;
+    }
+    historyNode = p;
+    board = historyNode->boardHistory;
+    // 记录 undo 前的节点在父分支中的 index
+    mActiveBranchIndex = 0;
+    swapCurrentPlayer();
+    QTreeWidgetItem* item = treeItemMap[historyNode];
+    pieceTree->setCurrentItem(item);
+    repaint();
+    emit moveChanged(historyNode->moveNum);
 }
 
 void GoBoardWidget::undoTry() {
-if (undoTryStack.empty()) {
-return;
-}
-auto b = undoTryStack.top();
-undoTryStack.pop();
-redoTryStack.push(b);
-if (undoTryStack.empty()) {
-if (historyNode != nullptr) {
-board = historyNode->boardHistory;
-}
-else {
-board = zeroBoard;
-}
-}
-else {
-board = undoTryStack.top();
-}
-seqIndex--;
-repaint();
+    if (undoTryStack.empty()) {
+        return;
+    }
+    auto b = undoTryStack.top();
+    undoTryStack.pop();
+    redoTryStack.push(b);
+    if (undoTryStack.empty()) {
+        if (historyNode != nullptr) {
+            board = historyNode->boardHistory;
+        } else {
+            board = zeroBoard;
+        }
+    } else {
+        board = undoTryStack.top();
+    }
+    seqIndex--;
+    repaint();
 }
 
 void GoBoardWidget::redoTry() {
-if (redoTryStack.empty()) {
-return;
-}
-auto b = redoTryStack.top();
-redoTryStack.pop();
-undoTryStack.push(b);
-if (undoTryStack.empty()) {
-if (historyNode != nullptr) {
-board = historyNode->boardHistory;
-}
-else {
-board = zeroBoard;
-}
-}
-else {
-board = undoTryStack.top();
-}
-seqIndex++;
-repaint();
+    if (redoTryStack.empty()) {
+        return;
+    }
+    auto b = redoTryStack.top();
+    redoTryStack.pop();
+    undoTryStack.push(b);
+    if (undoTryStack.empty()) {
+        if (historyNode != nullptr) {
+            board = historyNode->boardHistory;
+        } else {
+            board = zeroBoard;
+        }
+    } else {
+        board = undoTryStack.top();
+    }
+    seqIndex++;
+    repaint();
 }
 
 void GoBoardWidget::selectPreviousItem() {
