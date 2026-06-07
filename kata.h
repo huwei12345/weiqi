@@ -119,6 +119,7 @@ signals:
     void calculateScoreSuccess();
     void calculateEndResultSuccess();
     void analyzeResultUpdate();
+    void aiStatus(const QString& message);
 private:
     void sendCommand(const QString& cmd);
     void setupBoard(std::shared_ptr<SGFTreeNode> node);

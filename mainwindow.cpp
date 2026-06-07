@@ -478,6 +478,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(goWidget, &GoBoardWidget::josekiFeedback, this, [this](const QString& msg) {
         ui->statusLabel->setText(msg);
     });
+    connect(mKata, &Kata::aiStatus, this, [this](const QString& msg) {
+        ui->statusLabel->setText(msg);
+    });
     connect(goWidget, &GoBoardWidget::moveChanged, this, [this](int moveNum) {
         ui->horizontalSlider->setValue(moveNum);
     });
@@ -1092,7 +1095,11 @@ bool MainWindow::getAIPiece(Piece piece, int color)
 void MainWindow::getAIPieceSuccess(Piece* piece) {
     goWidget->waitAIFlag = false;
     goWidget->forbidPut(false);
-    goWidget->putAIPiece(piece);
+    if (piece) {
+        goWidget->putAIPiece(piece);
+    } else {
+        ui->statusLabel->setText("AI 未能生成着法");
+    }
 }
 
 void MainWindow::calculateScoreSuccess()
@@ -1156,6 +1163,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 void MainWindow::on_AIPlayBtn_clicked(bool checked)
 {
     goWidget->openAIMode(checked);
+    ui->statusLabel->setText(checked ? "AI 对弈模式已开启，请在棋盘上落子" : "AI 对弈模式已关闭");
 }
 
 //形式判断

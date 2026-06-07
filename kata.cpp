@@ -123,23 +123,25 @@ int Kata::startKata() {
     QObject::connect(kataGoProcess, &QProcess::readyReadStandardOutput, [this]() {
         QByteArray output = kataGoProcess->readAllStandardOutput();
         const QString str(output);
-        mKatagoOutput = str;
-        qDebug() << "KataGo Output: " << output;
-        if (str.startsWith("info move") && isYingYan == false) {
-            //mAnalyzeOutput = str;
+        // 追加到输出缓冲区，避免多 chunk 覆盖
+        mKatagoOutput += str;
+        if (str.startsWith("info move") && !isYingYan) {
             if (mAnalyzeQueue != nullptr && mAnalyzeQueue->size() < 1000) {
                 mAnalyzeQueue->enqueue(str);
                 emit analyzeResultUpdate();
             }
             return;
         }
-        else if (str.startsWith("info move") && isYingYan == true) {
+        if (str.startsWith("info move") && isYingYan) {
             if (mYinYanOutputQueue->size() == 0) {
                 mYinYanOutputQueue->enqueue(str);
             }
             return;
         }
-        parseShowboard(str, *mBoard);
+        // showboard 输出包含棋盘字符时才解析
+        if (str.contains("X") && str.contains("O") && str.contains(".")) {
+            parseShowboard(str, *mBoard);
+        }
     });
 
     QObject::connect(kataGoProcess, &QProcess::readyReadStandardError, [this]() {
@@ -172,42 +174,59 @@ void Kata::playOnePiece(Piece piece) {
 }
 
 void Kata::getAIPiece(Piece nowPiece, int color) {
-    QString str("play ");
-    str += nowPiece.color == 0 ? "B " : "W ";
-    str += showPiece(nowPiece.row, nowPiece.col);
-    str += "\r\n";
-    qDebug() << str;
-    QByteArray arr;
-    arr.append(str);
-    kataGoProcess->write(arr);
-    kataGoProcess->waitForFinished(200);
-    QString cmd;
-    if (color == 0)
-        cmd = "genmove black\n";
-    else
-        cmd = "genmove white\n";
+    if (kataGoProcess == nullptr || kataGoProcess->state() == QProcess::NotRunning) {
+        emit aiStatus("KataGo 未运行");
+        emit getAIPieceSuccess(nullptr);
+        return;
+    }
+    emit aiStatus("AI 思考中...");
+    // 先告知 KataGo 对手下了哪步
+    QString playCmd = QString("play %1 %2")
+                          .arg(nowPiece.color == 0 ? "B" : "W")
+                          .arg(showPiece(nowPiece.row, nowPiece.col));
+    sendCommand(playCmd);
+    // 清空缓冲区，准备接收 genmove 响应
     mKatagoOutput.clear();
-    kataGoProcess->write(cmd.toLatin1());
+    QString genmoveCmd = (color == 0) ? "genmove black" : "genmove white";
+    sendCommand(genmoveCmd);
+    // 等待 GTP 响应（以 "\n\n" 结尾），最多 30 秒
     int cnt = 0;
-    while (mKatagoOutput.size() == 0 && cnt != 100) {
-        kataGoProcess->waitForFinished(100);
+    while (cnt < 300) {
+        if (mKatagoOutput.contains("\n\n")) {
+            break;
+        }
+        kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
-    qDebug() << "katago: " << mKatagoOutput;
-    if (mKatagoOutput.size() != 0) {
-        Piece* newPiece = new Piece;
-        newPiece->load(mKatagoOutput.mid(2));
-        newPiece->color = color;
-        if (isValid(*newPiece)) {
-            qDebug() << "AI choice " << (color == 0 ? "black " : "white ") << " putIn" << showPiece(*newPiece);
-            emit getAIPieceSuccess(newPiece);
-        }
-        else {
-            delete newPiece;
-            emit getAIPieceSuccess(nullptr);
+    // 从输出中提取 GTP 响应（= 后面的内容）
+    QString response;
+    QStringList lines = mKatagoOutput.split("\n", QString::SkipEmptyParts);
+    for (const QString& line : lines) {
+        if (line.startsWith("=") && !line.startsWith("info")) {
+            response = line.mid(1).trimmed();
+            break;
         }
     }
-    else {
+    if (!response.isEmpty() && response != "resign" && response != "pass") {
+        Piece* newPiece = new Piece;
+        newPiece->load(response);
+        newPiece->color = color;
+        if (isValid(*newPiece)) {
+            emit aiStatus(QString("AI 落子: %1").arg(showPiece(*newPiece)));
+            emit getAIPieceSuccess(newPiece);
+        } else {
+            delete newPiece;
+            emit aiStatus(QString("AI 返回无效着法: %1").arg(response));
+            emit getAIPieceSuccess(nullptr);
+        }
+    } else if (response == "pass") {
+        emit aiStatus("AI 选择 pass");
+        emit getAIPieceSuccess(nullptr);
+    } else if (response == "resign") {
+        emit aiStatus("AI 认输");
+        emit getAIPieceSuccess(nullptr);
+    } else {
+        emit aiStatus("AI 响应超时");
         emit getAIPieceSuccess(nullptr);
     }
 }
@@ -535,9 +554,26 @@ void Kata::stopKataAnalyze()
 
 int Kata::test() {
     if (kataGoProcess == nullptr || kataGoProcess->state() == QProcess::NotRunning) {
-        qDebug() << "KataGo 进程未运行";
+        emit aiStatus("KataGo 未运行");
         return -1;
     }
-    kataGoProcess->write("showboard\n");
+    emit aiStatus("正在同步棋盘到 KataGo...");
+    sendCommand("clear_board");
+    sendCommand("boardsize 19");
+    // 遍历当前棋盘，把已有棋子发给 KataGo
+    if (mBoard != nullptr) {
+        for (int i = 0; i < BOARDWIDTH; i++) {
+            for (int j = 0; j < BOARDWIDTH; j++) {
+                if ((*mBoard)[i][j].color == 0 || (*mBoard)[i][j].color == 1) {
+                    QString cmd = QString("play %1 %2")
+                                      .arg((*mBoard)[i][j].color == 0 ? "B" : "W")
+                                      .arg(showPiece(i, j));
+                    sendCommand(cmd);
+                }
+            }
+        }
+    }
+    sendCommand("showboard");
+    emit aiStatus("棋盘已同步到 KataGo");
     return 0;
 }
