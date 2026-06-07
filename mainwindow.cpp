@@ -56,8 +56,9 @@ MainWindow::MainWindow(QWidget *parent)
             color: #d4d4d4;
             border: 1px solid #555;
             border-radius: 4px;
-            padding: 3px 8px;
-            min-height: 20px;
+            padding: 3px 10px;
+            min-height: 22px;
+            font-size: 12px;
         }
         QToolButton:hover {
             background-color: #4a6a8a;
@@ -91,6 +92,20 @@ MainWindow::MainWindow(QWidget *parent)
         QLabel {
             color: #d4d4d4;
             background: transparent;
+        }
+        QWidget#researchMatchToolbar, QWidget#statePlaybackToolbar {
+            background-color: #353535;
+            border-top: 1px solid #444;
+            padding: 2px 4px;
+        }
+        Line {
+            color: #555;
+        }
+        QLabel#researchLabel, QLabel#matchLabel, QLabel#stateLabel, QLabel#sliderLabel {
+            color: #888;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 0 4px;
         }
         QLabel#statusLabel {
             background-color: #353535;
@@ -246,10 +261,14 @@ MainWindow::MainWindow(QWidget *parent)
     goWidget = new GoBoardWidget(this);
     QObject::connect(this, &MainWindow::keyEventCaptured,
                          goWidget, &GoBoardWidget::onKeyPressEvent);
-    //goWidget->show();
     mSoftSetting = new SettingPage;
     QLayout* layout = ui->panWidget->layout();
     layout->addWidget(goWidget);
+
+    // 三栏比例：分析面板 1 : 棋盘 3 : 右侧面板 2
+    ui->horizontalLayout_4->setStretch(0, 1);
+    ui->horizontalLayout_4->setStretch(1, 3);
+    ui->horizontalLayout_4->setStretch(2, 2);
     goWidget->setUITree(ui->pieceTree);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);

@@ -93,6 +93,8 @@ public:
 
     // ========== 绘制与事件 ==========
 protected:
+    QSize sizeHint() const override { return QSize(640, 640); }
+    QSize minimumSizeHint() const override { return QSize(480, 480); }
     void paintEvent(QPaintEvent *event) override;
     void paintAIAnalyze(QPainter& painter, int gridSize);
     void updateVirtualMoveLabel(QPainter& painter, int gridSize, std::vector<std::vector<Piece>>& virtualBoard);
