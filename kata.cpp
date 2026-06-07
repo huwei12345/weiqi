@@ -449,45 +449,68 @@ void Kata::setupBoard(std::shared_ptr<SGFTreeNode> node)
 
 void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
 {
+    if (kataGoProcess == nullptr || kataGoProcess->state() == QProcess::NotRunning) {
+        emit aiStatus("KataGo 未运行");
+        return;
+    }
+    emit aiStatus("形势判断中...");
     info->reset();
     setupBoard(node);
     mKatagoOutput.clear();
-    kataGoProcess->write("kata-raw-nn 0\n");
+    sendCommand("kata-raw-nn 0");
     int cnt = 0;
-    while (mKatagoOutput.size() == 0 && cnt != 100) {
-        kataGoProcess->waitForFinished(100);
+    while (!mKatagoOutput.contains("\n\n") && cnt < 200) {
+        kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
-    qDebug() << "katago: " << mKatagoOutput;
-    if (mKatagoOutput.size() != 0) {
-        if (mKatagoOutput.startsWith("= symmetry 0") == false) {
-            qDebug() << "Fatal Error";
-            return;
-        }
-        bool ret = info->parse(mKatagoOutput);
-        if (ret) {
-            emit calculateScoreSuccess();
-        }
+    if (mKatagoOutput.isEmpty()) {
+        emit aiStatus("形势判断超时");
+        return;
+    }
+    if (!mKatagoOutput.startsWith("= symmetry")) {
+        emit aiStatus("形势判断失败：KataGo 返回异常");
+        return;
+    }
+    bool ret = info->parse(mKatagoOutput);
+    if (ret) {
+        emit aiStatus(QString("形势判断完成：白棋胜率 %1%，领先 %2 目")
+                          .arg(info->whiteWin * 100, 0, 'f', 1)
+                          .arg(info->whiteLead, 0, 'f', 1));
+        emit calculateScoreSuccess();
+    } else {
+        emit aiStatus("形势判断失败：解析结果出错");
     }
 }
 
 void Kata::calculateEndScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
 {
+    if (kataGoProcess == nullptr || kataGoProcess->state() == QProcess::NotRunning) {
+        emit aiStatus("KataGo 未运行");
+        return;
+    }
+    emit aiStatus("智能裁判计算中...");
     info->reset();
     setupBoard(node);
     mKatagoOutput.clear();
-    kataGoProcess->write("final_score\n");
+    sendCommand("final_score");
     int cnt = 0;
-    while (mKatagoOutput.size() == 0 && cnt != 100) {
-        kataGoProcess->waitForFinished(100);
+    while (!mKatagoOutput.contains("\n\n") && cnt < 200) {
+        kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
-    qDebug() << "katago: " << mKatagoOutput;
-    if (mKatagoOutput.size() != 0) {
-        bool ret = info->parseEnd(mKatagoOutput);
-        if (ret) {
-            emit calculateEndResultSuccess();
-        }
+    if (mKatagoOutput.isEmpty()) {
+        emit aiStatus("智能裁判超时");
+        return;
+    }
+    bool ret = info->parseEnd(mKatagoOutput);
+    if (ret) {
+        QString result = (info->judgeWhiteWin > 0)
+                             ? QString("白胜 %1 目").arg(info->judgeWhiteWin, 0, 'f', 1)
+                             : QString("黑胜 %1 目").arg(-info->judgeWhiteWin, 0, 'f', 1);
+        emit aiStatus(QString("智能裁判结果：%1").arg(result));
+        emit calculateEndResultSuccess();
+    } else {
+        emit aiStatus(QString("智能裁判结果：%1").arg(mKatagoOutput.trimmed()));
     }
 }
 

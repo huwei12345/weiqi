@@ -1170,15 +1170,31 @@ void MainWindow::on_AIPlayBtn_clicked(bool checked)
 void MainWindow::on_judgeBtn_clicked(bool checked)
 {
     if (checked) {
-        QMetaObject::invokeMethod(mKata, "calculateScore", Qt::QueuedConnection, Q_ARG(std::shared_ptr<SGFTreeNode>, goWidget->getCurrentNode()), Q_ARG(JudgeInfo*, goWidget->mJudgeInfo));
+        auto currentNode = goWidget->getCurrentNode();
+        if (!currentNode) {
+            ui->statusLabel->setText("请先加载棋局");
+            ui->judgeBtn->setChecked(false);
+            return;
+        }
+        QMetaObject::invokeMethod(mKata, "calculateScore", Qt::QueuedConnection,
+                                  Q_ARG(std::shared_ptr<SGFTreeNode>, currentNode),
+                                  Q_ARG(JudgeInfo*, goWidget->mJudgeInfo));
+    } else {
+        goWidget->clearJudgeCalc();
     }
 }
 
 //智能裁判
 void MainWindow::on_AIJudge_clicked()
 {
-    //TODO: 350手以上或者完成度95%
-    QMetaObject::invokeMethod(mKata, "calculateEndScore", Qt::QueuedConnection, Q_ARG(std::shared_ptr<SGFTreeNode>, goWidget->getCurrentNode()), Q_ARG(JudgeInfo*, goWidget->mJudgeInfo));
+    auto currentNode = goWidget->getCurrentNode();
+    if (!currentNode) {
+        ui->statusLabel->setText("请先加载棋局");
+        return;
+    }
+    QMetaObject::invokeMethod(mKata, "calculateEndScore", Qt::QueuedConnection,
+                              Q_ARG(std::shared_ptr<SGFTreeNode>, currentNode),
+                              Q_ARG(JudgeInfo*, goWidget->mJudgeInfo));
 }
 
 
@@ -1193,15 +1209,25 @@ void MainWindow::on_actionfindDS_triggered()
 void MainWindow::on_toolButton_11_clicked(bool checked)
 {
     if (checked) {
-        QMetaObject::invokeMethod(mKata, "startKataAnalyze", Qt::QueuedConnection, Q_ARG(std::shared_ptr<SGFTreeNode>, goWidget->getCurrentNode()), Q_ARG(ThreadSafeQueue<QString>*, mAnalyzeQueue));
+        auto currentNode = goWidget->getCurrentNode();
+        if (!currentNode) {
+            ui->statusLabel->setText("请先加载棋局");
+            ui->toolButton_11->setChecked(false);
+            return;
+        }
+        QMetaObject::invokeMethod(mKata, "startKataAnalyze", Qt::QueuedConnection,
+                                  Q_ARG(std::shared_ptr<SGFTreeNode>, currentNode),
+                                  Q_ARG(ThreadSafeQueue<QString>*, mAnalyzeQueue));
         mAnalyzeRunning = true;
-    }
-    else {
+        ui->statusLabel->setText("智能分析已开启");
+        ui->analyzePanel->show();
+    } else {
         QMetaObject::invokeMethod(mKata, "stopKataAnalyze", Qt::QueuedConnection);
         mAnalyzeRunning = false;
         goWidget->stopAnalyze();
         ui->rateBar->setWinRate(50, 50);
         ui->analyzePanel->hide();
+        ui->statusLabel->setText("智能分析已关闭");
     }
 }
 
