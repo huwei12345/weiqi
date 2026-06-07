@@ -1219,7 +1219,7 @@ void MainWindow::on_deepsearch_triggered()
     }
 
     ui->statusLabel->setText("正在分析中，请稍候...");
-    QApplication::processEvents();
+    ui->toolButton_11->setEnabled(false);
 
     // analyzeFullGame 必须在 Kata 所在线程执行（QProcess 线程亲和性）
     auto* results = new QList<MoveAnalysis>();
@@ -1230,6 +1230,7 @@ void MainWindow::on_deepsearch_triggered()
             qDebug() << "分析结果数量:" << results->size();
             if (results->isEmpty()) {
                 ui->statusLabel->setText("分析失败：请检查 KataGo 是否正常运行");
+                ui->toolButton_11->setEnabled(true);
                 delete results;
                 return;
             }
@@ -1245,7 +1246,8 @@ void MainWindow::on_deepsearch_triggered()
             dialog->raise();
             dialog->activateWindow();
             ui->statusLabel->setText("分析完成");
+            ui->toolButton_11->setEnabled(true);
             delete results;
         }, Qt::QueuedConnection);
-    }, Qt::BlockingQueuedConnection);
+    }, Qt::QueuedConnection);
 }
