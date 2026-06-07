@@ -1069,7 +1069,7 @@ void MainWindow::on_setting_triggered()
 
 void MainWindow::on_AIBtn_clicked()
 {
-    mKata->test();
+    QMetaObject::invokeMethod(mKata, "test", Qt::QueuedConnection);
 }
 
 

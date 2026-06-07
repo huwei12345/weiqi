@@ -534,19 +534,10 @@ void Kata::stopKataAnalyze()
 
 
 int Kata::test() {
-    // 向 KataGo 发送 GTP 命令
-    //    kataGoProcess->write("boardsize 19\n"); // 设置棋盘大小为19x19
-    //    kataGoProcess->write("clear_board\n");   // 清空棋盘
-    //    kataGoProcess->write("genmove black\n"); // 让 AI 下黑棋
-    kataGoProcess->write("loadsgf play.sgf\n");     // 获取棋盘状态
-    kataGoProcess->waitForFinished(1000);
-    kataGoProcess->write("showboard\n");     // 获取棋盘状态
-
-    // 等待进程结束
-    kataGoProcess->waitForFinished(3000);
-
-    // 关闭进程
-    kataGoProcess->close();
-
+    if (kataGoProcess == nullptr || kataGoProcess->state() == QProcess::NotRunning) {
+        qDebug() << "KataGo 进程未运行";
+        return -1;
+    }
+    kataGoProcess->write("showboard\n");
     return 0;
 }
