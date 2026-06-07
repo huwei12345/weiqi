@@ -13,6 +13,7 @@
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QDialog>
 #include <QtWidgets/QDialogButtonBox>
+#include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QToolBox>
 #include <QtWidgets/QVBoxLayout>
@@ -23,30 +24,33 @@ QT_BEGIN_NAMESPACE
 class Ui_DeepAnalyzeDialog
 {
 public:
-    QVBoxLayout *verticalLayout_2;
+    QVBoxLayout *mainLayout;
     QLabel *dialogTitle;
     QToolBox *toolBox;
-    QWidget *page;
-    QVBoxLayout *verticalLayout;
-    QLabel *label_2;
-    QLabel *label_3;
-    QLabel *label_4;
-    QLabel *label_5;
-    QWidget *page_2;
-    QVBoxLayout *verticalLayout_3;
-    QLabel *label_8;
-    QLabel *label_7;
-    QLabel *label_9;
-    QLabel *label_6;
+    QWidget *blackPage;
+    QVBoxLayout *blackPageLayout;
+    QWidget *blackChartContainer;
+    QHBoxLayout *blackChartLayout;
+    QLabel *blackAgreementLabel;
+    QWidget *whitePage;
+    QVBoxLayout *whitePageLayout;
+    QWidget *whiteChartContainer;
+    QHBoxLayout *whiteChartLayout;
+    QLabel *whiteAgreementLabel;
+    QWidget *winRateContainer;
+    QVBoxLayout *winRateLayout;
     QDialogButtonBox *buttonBox;
 
     void setupUi(QDialog *DeepAnalyzeDialog)
     {
         if (DeepAnalyzeDialog->objectName().isEmpty())
             DeepAnalyzeDialog->setObjectName(QString::fromUtf8("DeepAnalyzeDialog"));
-        DeepAnalyzeDialog->resize(856, 643);
-        verticalLayout_2 = new QVBoxLayout(DeepAnalyzeDialog);
-        verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
+        DeepAnalyzeDialog->resize(900, 700);
+        DeepAnalyzeDialog->setMinimumSize(QSize(700, 500));
+        mainLayout = new QVBoxLayout(DeepAnalyzeDialog);
+        mainLayout->setSpacing(6);
+        mainLayout->setObjectName(QString::fromUtf8("mainLayout"));
+        mainLayout->setContentsMargins(8, 8, 8, 8);
         dialogTitle = new QLabel(DeepAnalyzeDialog);
         dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
@@ -55,73 +59,81 @@ public:
         dialogTitle->setFont(font);
         dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout_2->addWidget(dialogTitle);
+        mainLayout->addWidget(dialogTitle);
 
         toolBox = new QToolBox(DeepAnalyzeDialog);
         toolBox->setObjectName(QString::fromUtf8("toolBox"));
-        page = new QWidget();
-        page->setObjectName(QString::fromUtf8("page"));
-        page->setGeometry(QRect(0, 0, 834, 469));
-        verticalLayout = new QVBoxLayout(page);
-        verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
-        label_2 = new QLabel(page);
-        label_2->setObjectName(QString::fromUtf8("label_2"));
-        label_2->setAlignment(Qt::AlignCenter);
+        blackPage = new QWidget();
+        blackPage->setObjectName(QString::fromUtf8("blackPage"));
+        blackPageLayout = new QVBoxLayout(blackPage);
+        blackPageLayout->setSpacing(4);
+        blackPageLayout->setObjectName(QString::fromUtf8("blackPageLayout"));
+        blackChartContainer = new QWidget(blackPage);
+        blackChartContainer->setObjectName(QString::fromUtf8("blackChartContainer"));
+        QSizePolicy sizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        sizePolicy.setHorizontalStretch(0);
+        sizePolicy.setVerticalStretch(0);
+        sizePolicy.setHeightForWidth(blackChartContainer->sizePolicy().hasHeightForWidth());
+        blackChartContainer->setSizePolicy(sizePolicy);
+        blackChartLayout = new QHBoxLayout(blackChartContainer);
+        blackChartLayout->setSpacing(4);
+        blackChartLayout->setObjectName(QString::fromUtf8("blackChartLayout"));
 
-        verticalLayout->addWidget(label_2);
+        blackPageLayout->addWidget(blackChartContainer);
 
-        label_3 = new QLabel(page);
-        label_3->setObjectName(QString::fromUtf8("label_3"));
+        blackAgreementLabel = new QLabel(blackPage);
+        blackAgreementLabel->setObjectName(QString::fromUtf8("blackAgreementLabel"));
+        blackAgreementLabel->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label_3);
+        blackPageLayout->addWidget(blackAgreementLabel);
 
-        label_4 = new QLabel(page);
-        label_4->setObjectName(QString::fromUtf8("label_4"));
+        toolBox->addItem(blackPage, QString::fromUtf8("\351\273\221\346\226\271"));
+        whitePage = new QWidget();
+        whitePage->setObjectName(QString::fromUtf8("whitePage"));
+        whitePageLayout = new QVBoxLayout(whitePage);
+        whitePageLayout->setSpacing(4);
+        whitePageLayout->setObjectName(QString::fromUtf8("whitePageLayout"));
+        whiteChartContainer = new QWidget(whitePage);
+        whiteChartContainer->setObjectName(QString::fromUtf8("whiteChartContainer"));
+        sizePolicy.setHeightForWidth(whiteChartContainer->sizePolicy().hasHeightForWidth());
+        whiteChartContainer->setSizePolicy(sizePolicy);
+        whiteChartLayout = new QHBoxLayout(whiteChartContainer);
+        whiteChartLayout->setSpacing(4);
+        whiteChartLayout->setObjectName(QString::fromUtf8("whiteChartLayout"));
 
-        verticalLayout->addWidget(label_4);
+        whitePageLayout->addWidget(whiteChartContainer);
 
-        label_5 = new QLabel(page);
-        label_5->setObjectName(QString::fromUtf8("label_5"));
+        whiteAgreementLabel = new QLabel(whitePage);
+        whiteAgreementLabel->setObjectName(QString::fromUtf8("whiteAgreementLabel"));
+        whiteAgreementLabel->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label_5);
+        whitePageLayout->addWidget(whiteAgreementLabel);
 
-        toolBox->addItem(page, QString::fromUtf8("\351\273\221\346\226\271"));
-        page_2 = new QWidget();
-        page_2->setObjectName(QString::fromUtf8("page_2"));
-        page_2->setGeometry(QRect(0, 0, 834, 469));
-        verticalLayout_3 = new QVBoxLayout(page_2);
-        verticalLayout_3->setObjectName(QString::fromUtf8("verticalLayout_3"));
-        label_8 = new QLabel(page_2);
-        label_8->setObjectName(QString::fromUtf8("label_8"));
-        label_8->setAlignment(Qt::AlignCenter);
+        toolBox->addItem(whitePage, QString::fromUtf8("\347\231\275\346\226\271"));
 
-        verticalLayout_3->addWidget(label_8);
+        mainLayout->addWidget(toolBox);
 
-        label_7 = new QLabel(page_2);
-        label_7->setObjectName(QString::fromUtf8("label_7"));
+        winRateContainer = new QWidget(DeepAnalyzeDialog);
+        winRateContainer->setObjectName(QString::fromUtf8("winRateContainer"));
+        QSizePolicy sizePolicy1(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        sizePolicy1.setHorizontalStretch(0);
+        sizePolicy1.setVerticalStretch(0);
+        sizePolicy1.setHeightForWidth(winRateContainer->sizePolicy().hasHeightForWidth());
+        winRateContainer->setSizePolicy(sizePolicy1);
+        winRateContainer->setMinimumSize(QSize(0, 180));
+        winRateLayout = new QVBoxLayout(winRateContainer);
+        winRateLayout->setSpacing(0);
+        winRateLayout->setObjectName(QString::fromUtf8("winRateLayout"));
+        winRateLayout->setContentsMargins(0, 0, 0, 0);
 
-        verticalLayout_3->addWidget(label_7);
-
-        label_9 = new QLabel(page_2);
-        label_9->setObjectName(QString::fromUtf8("label_9"));
-
-        verticalLayout_3->addWidget(label_9);
-
-        label_6 = new QLabel(page_2);
-        label_6->setObjectName(QString::fromUtf8("label_6"));
-
-        verticalLayout_3->addWidget(label_6);
-
-        toolBox->addItem(page_2, QString::fromUtf8("\347\231\275\346\226\271"));
-
-        verticalLayout_2->addWidget(toolBox);
+        mainLayout->addWidget(winRateContainer);
 
         buttonBox = new QDialogButtonBox(DeepAnalyzeDialog);
         buttonBox->setObjectName(QString::fromUtf8("buttonBox"));
         buttonBox->setOrientation(Qt::Horizontal);
         buttonBox->setStandardButtons(QDialogButtonBox::Ok);
 
-        verticalLayout_2->addWidget(buttonBox);
+        mainLayout->addWidget(buttonBox);
 
 
         retranslateUi(DeepAnalyzeDialog);
@@ -136,18 +148,12 @@ public:
 
     void retranslateUi(QDialog *DeepAnalyzeDialog)
     {
-        DeepAnalyzeDialog->setWindowTitle(QCoreApplication::translate("DeepAnalyzeDialog", "\345\210\206\346\236\220", nullptr));
+        DeepAnalyzeDialog->setWindowTitle(QCoreApplication::translate("DeepAnalyzeDialog", "\351\271\260\347\234\274\345\210\206\346\236\220", nullptr));
         dialogTitle->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\351\271\260\347\234\274\347\263\273\347\273\237", nullptr));
-        label_2->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\351\273\221\346\226\271", nullptr));
-        label_3->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276\357\274\214\345\246\231\346\211\213\343\200\201\346\201\266\346\211\213", nullptr));
-        label_4->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276 \344\270\200\351\200\211\343\200\201\344\272\214\351\200\211\343\200\201\344\270\211\351\200\211\343\200\201\345\205\266\344\273\226", nullptr));
-        label_5->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\345\220\273\345\220\210\345\272\246", nullptr));
-        toolBox->setItemText(toolBox->indexOf(page), QCoreApplication::translate("DeepAnalyzeDialog", "\351\273\221\346\226\271", nullptr));
-        label_8->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\347\231\275\346\226\271", nullptr));
-        label_7->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276\357\274\214\345\246\231\346\211\213\343\200\201\346\201\266\346\211\213", nullptr));
-        label_9->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276 \344\270\200\351\200\211\343\200\201\344\272\214\351\200\211\343\200\201\344\270\211\351\200\211\343\200\201\345\205\266\344\273\226", nullptr));
-        label_6->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\345\220\273\345\220\210\345\272\246", nullptr));
-        toolBox->setItemText(toolBox->indexOf(page_2), QCoreApplication::translate("DeepAnalyzeDialog", "\347\231\275\346\226\271", nullptr));
+        blackAgreementLabel->setText(QString());
+        toolBox->setItemText(toolBox->indexOf(blackPage), QCoreApplication::translate("DeepAnalyzeDialog", "\351\273\221\346\226\271", nullptr));
+        whiteAgreementLabel->setText(QString());
+        toolBox->setItemText(toolBox->indexOf(whitePage), QCoreApplication::translate("DeepAnalyzeDialog", "\347\231\275\346\226\271", nullptr));
     } // retranslateUi
 
 };
