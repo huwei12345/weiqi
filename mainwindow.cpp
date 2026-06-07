@@ -208,8 +208,8 @@ MainWindow::MainWindow(QWidget *parent)
             width: 0;
         }
         QSplitter::handle {
-            background: #555;
-            width: 2px;
+            background: #444;
+            width: 3px;
         }
         QSplitter::handle:hover {
             background: #4a9eff;
@@ -267,13 +267,10 @@ MainWindow::MainWindow(QWidget *parent)
     QObject::connect(this, &MainWindow::keyEventCaptured,
                          goWidget, &GoBoardWidget::onKeyPressEvent);
     mSoftSetting = new SettingPage;
-    QLayout* layout = ui->panWidget->layout();
-    layout->addWidget(goWidget);
+    ui->panWidget->layout()->addWidget(goWidget);
 
-    // 三栏比例：分析面板 1 : 棋盘 3 : 右侧面板 2
-    ui->horizontalLayout_4->setStretch(0, 1);
-    ui->horizontalLayout_4->setStretch(1, 3);
-    ui->horizontalLayout_4->setStretch(2, 2);
+    // 设置 QSplitter 三栏比例：分析 180 | 棋盘 640 | 右侧 280
+    ui->mainSplitter->setSizes({180, 640, 280});
     goWidget->setUITree(ui->pieceTree);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);
