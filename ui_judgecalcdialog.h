@@ -13,7 +13,7 @@
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QDialog>
 #include <QtWidgets/QDialogButtonBox>
-#include <QtWidgets/QGridLayout>
+#include <QtWidgets/QFormLayout>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QWidget>
@@ -26,7 +26,7 @@ public:
     QVBoxLayout *verticalLayout;
     QLabel *label;
     QWidget *widget;
-    QGridLayout *gridLayout;
+    QFormLayout *formLayout;
     QLabel *label_2;
     QLabel *labelA;
     QLabel *label_3;
@@ -54,38 +54,42 @@ public:
 
         widget = new QWidget(JudgeCalcDialog);
         widget->setObjectName(QString::fromUtf8("widget"));
-        gridLayout = new QGridLayout(widget);
-        gridLayout->setObjectName(QString::fromUtf8("gridLayout"));
-        gridLayout->setContentsMargins(100, 0, 7, 0);
+        formLayout = new QFormLayout(widget);
+        formLayout->setObjectName(QString::fromUtf8("formLayout"));
+        formLayout->setHorizontalSpacing(16);
+        formLayout->setContentsMargins(-1, 8, -1, -1);
         label_2 = new QLabel(widget);
         label_2->setObjectName(QString::fromUtf8("label_2"));
 
-        gridLayout->addWidget(label_2, 0, 0, 1, 1);
+        formLayout->setWidget(0, QFormLayout::LabelRole, label_2);
 
         labelA = new QLabel(widget);
         labelA->setObjectName(QString::fromUtf8("labelA"));
+        labelA->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
 
-        gridLayout->addWidget(labelA, 0, 1, 1, 1);
+        formLayout->setWidget(0, QFormLayout::FieldRole, labelA);
 
         label_3 = new QLabel(widget);
         label_3->setObjectName(QString::fromUtf8("label_3"));
 
-        gridLayout->addWidget(label_3, 1, 0, 1, 1);
+        formLayout->setWidget(1, QFormLayout::LabelRole, label_3);
 
         labelB = new QLabel(widget);
         labelB->setObjectName(QString::fromUtf8("labelB"));
+        labelB->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
 
-        gridLayout->addWidget(labelB, 1, 1, 1, 1);
+        formLayout->setWidget(1, QFormLayout::FieldRole, labelB);
 
         label_4 = new QLabel(widget);
         label_4->setObjectName(QString::fromUtf8("label_4"));
 
-        gridLayout->addWidget(label_4, 2, 0, 1, 1);
+        formLayout->setWidget(2, QFormLayout::LabelRole, label_4);
 
         labelC = new QLabel(widget);
         labelC->setObjectName(QString::fromUtf8("labelC"));
+        labelC->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
 
-        gridLayout->addWidget(labelC, 2, 1, 1, 1);
+        formLayout->setWidget(2, QFormLayout::FieldRole, labelC);
 
 
         verticalLayout->addWidget(widget);
