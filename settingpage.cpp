@@ -55,9 +55,9 @@ void SettingPage::loadSettings()
         ui->lineEdit_kataConfig->setText(kata["configPath"].toString());
     } else {
         // 配置文件不存在，使用默认值
-        ui->lineEdit_kataExe->setText("D:/download/katago-v1.15.3-eigen-windows-x64/katago.exe");
-        ui->lineEdit_kataModel->setText("D:/download/katago-v1.15.3-eigen-windows-x64/kata1-b10c128-s41138688-d27396855.txt.gz");
-        ui->lineEdit_kataConfig->setText("D:/download/katago-v1.15.3-eigen-windows-x64/default_gtp.cfg");
+        ui->lineEdit_kataExe->setText("D:/download/katago-v1.15.3-opencl-windows-x64/katago.exe");
+        ui->lineEdit_kataModel->setText("D:/download/katago-v1.15.3-opencl-windows-x64/kata1-b10c128-s41138688-d27396855.txt.gz");
+        ui->lineEdit_kataConfig->setText("D:/download/katago-v1.15.3-opencl-windows-x64/default_gtp.cfg");
     }
 }
 

@@ -123,22 +123,22 @@ int Kata::startKata() {
     QObject::connect(kataGoProcess, &QProcess::readyReadStandardOutput, [this]() {
         QByteArray output = kataGoProcess->readAllStandardOutput();
         const QString str(output);
-        // 追加到输出缓冲区，避免多 chunk 覆盖
         mKatagoOutput += str;
-        if (str.startsWith("info move") && !isYingYan) {
-            if (mAnalyzeQueue != nullptr && mAnalyzeQueue->size() < 1000) {
-                mAnalyzeQueue->enqueue(str);
-                emit analyzeResultUpdate();
+        // 按行处理，避免 GTP 响应和 info move 混在同一个 chunk 中被丢弃
+        QStringList lines = str.split(QRegExp("[\r\n]+"), QString::SkipEmptyParts);
+        for (const QString& line : lines) {
+            if (line.startsWith("info move") && !isYingYan) {
+                if (mAnalyzeQueue != nullptr && mAnalyzeQueue->size() < 1000) {
+                    mAnalyzeQueue->enqueue(line);
+                    emit analyzeResultUpdate();
+                }
             }
-            return;
-        }
-        if (str.startsWith("info move") && isYingYan) {
-            if (mYinYanOutputQueue->size() == 0) {
-                mYinYanOutputQueue->enqueue(str);
+            else if (line.startsWith("info move") && isYingYan) {
+                if (mYinYanOutputQueue->size() == 0) {
+                    mYinYanOutputQueue->enqueue(line);
+                }
             }
-            return;
         }
-        // showboard 输出包含棋盘字符时才解析
         if (str.contains("X") && str.contains("O") && str.contains(".")) {
             parseShowboard(str, *mBoard);
         }
@@ -180,34 +180,39 @@ void Kata::getAIPiece(Piece nowPiece, int color) {
         return;
     }
     emit aiStatus("AI 思考中...");
-    // 先告知 KataGo 对手下了哪步
-    QString playCmd = QString("play %1 %2")
+    // 先告知 KataGo 对手下了哪步（直接写入，不用 sendCommand 以免污染输出缓冲区）
+    QString playCmd = QString("play %1 %2\n")
                           .arg(nowPiece.color == 0 ? "B" : "W")
                           .arg(showPiece(nowPiece.row, nowPiece.col));
-    sendCommand(playCmd);
-    // 清空缓冲区，准备接收 genmove 响应
+    kataGoProcess->write(playCmd.toLatin1());
+    // 等待 play 命令的响应
+    mKatagoOutput.clear();
+    int cnt = 0;
+    while (!mKatagoOutput.replace("\r\n", "\n").contains("\n\n") && cnt < 20) {
+        kataGoProcess->waitForReadyRead(100);
+        cnt++;
+    }
     mKatagoOutput.clear();
     // 发送 genmove 命令
     QString genmoveCmd = (color == 0) ? "genmove black\n" : "genmove white\n";
     kataGoProcess->write(genmoveCmd.toLatin1());
-    // 用 waitForFinished 轮询等待响应（它会处理事件，触发 readyRead 信号）
-    int cnt = 0;
-    while (cnt < 300) {
-        if (mKatagoOutput.contains("\n\n")) {
-            break;
-        }
-        kataGoProcess->waitForFinished(100);
+    cnt = 0;
+    while (!mKatagoOutput.replace("\r\n", "\n").contains("\n\n") && cnt < 300) {
+        kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
     qDebug() << "genmove raw output:" << mKatagoOutput;
-    // 从输出中提取 GTP 响应：格式为 "= MOVE\r\n" 或 "= MOVE\n"
+    // 从输出中提取 GTP 响应：格式为 "= MOVE\r\n\r\n"
     QString response;
     QStringList lines = mKatagoOutput.split(QRegExp("[\r\n]+"), QString::SkipEmptyParts);
     for (const QString& line : lines) {
         QString trimmed = line.trimmed();
         if (trimmed.startsWith("=") && !trimmed.startsWith("info")) {
-            response = trimmed.mid(1).trimmed();
-            break;
+            QString moveStr = trimmed.mid(1).trimmed();
+            if (!moveStr.isEmpty()) {
+                response = moveStr;
+                break;
+            }
         }
     }
     qDebug() << "parsed response:" << response;
@@ -275,15 +280,18 @@ QList<MoveAnalysis> Kata::analyzeFullGame(std::shared_ptr<SGFTreeNode> gameRoot)
         sendCommand("kata-analyze 100 maxmoves 10"); // 分析前20个候选着法
         int cnt = 0;
         while (mYinYanOutputQueue->size() == 0 && cnt < 100) {
-            kataGoProcess->waitForFinished(30);
+            kataGoProcess->waitForReadyRead(30);
             cnt++;
         }
         QString yinyanStr;
         sendCommand("");
-        if (mYinYanOutputQueue->size() != 0) {
-            mYinYanOutputQueue->dequeue(yinyanStr);
+        // 累积队列中的所有行（信号处理器按行入队）
+        while (mYinYanOutputQueue->size() != 0) {
+            QString line;
+            mYinYanOutputQueue->dequeue(line);
+            yinyanStr += " " + line;
         }
-        else {
+        if (yinyanStr.isEmpty()) {
             qDebug() << i <<" ERRRRRRRRRRRRRRRRRRRRRRRRRRRRRR";
             break;
         }
@@ -307,15 +315,17 @@ QList<MoveAnalysis> Kata::analyzeFullGame(std::shared_ptr<SGFTreeNode> gameRoot)
     sendCommand("kata-analyze 100 maxmoves 10"); // 分析前20个候选着法
     int cnt = 0;
     while (mYinYanOutputQueue->size() == 0 && cnt < 100) {
-        kataGoProcess->waitForFinished(30);
+        kataGoProcess->waitForReadyRead(30);
         cnt++;
     }
     QString yinyanStr;
     sendCommand("");
-    if (mYinYanOutputQueue->size() != 0) {
-        mYinYanOutputQueue->dequeue(yinyanStr);
+    while (mYinYanOutputQueue->size() != 0) {
+        QString line;
+        mYinYanOutputQueue->dequeue(line);
+        yinyanStr += " " + line;
     }
-    else {
+    if (yinyanStr.isEmpty()) {
         qDebug() << "last" <<" ERRRRRRRRRRRRRRRRRRRRRRRRRRRRRR";
     }
     MoveAnalysis analysis = parseAnalysisOutput(yinyanStr, "");
@@ -463,7 +473,7 @@ void Kata::calculateScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
     mKatagoOutput.clear();
     sendCommand("kata-raw-nn 0");
     int cnt = 0;
-    while (!mKatagoOutput.contains("\n\n") && cnt < 200) {
+    while (!mKatagoOutput.replace("\r\n", "\n").contains("\n\n") && cnt < 200) {
         kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
@@ -498,7 +508,7 @@ void Kata::calculateEndScore(std::shared_ptr<SGFTreeNode> node, JudgeInfo *info)
     mKatagoOutput.clear();
     sendCommand("final_score");
     int cnt = 0;
-    while (!mKatagoOutput.contains("\n\n") && cnt < 200) {
+    while (!mKatagoOutput.replace("\r\n", "\n").contains("\n\n") && cnt < 200) {
         kataGoProcess->waitForReadyRead(100);
         cnt++;
     }
