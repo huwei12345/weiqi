@@ -8,6 +8,7 @@
 #include "ui_mainwindow.h"
 #include "winrategraph.h"
 
+#include <QApplication>
 #include <QClipboard>
 #include <QFileDialog>
 #include <QInputDialog>
@@ -24,6 +25,218 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // 全局暗色主题样式表
+    qApp->setStyleSheet(R"(
+        QMainWindow, QDialog, QWidget {
+            background-color: #2b2b2b;
+            color: #d4d4d4;
+            font-size: 12px;
+        }
+        QMenuBar {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border-bottom: 1px solid #555;
+        }
+        QMenuBar::item:selected {
+            background-color: #4a9eff;
+            color: #ffffff;
+        }
+        QMenu {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+        }
+        QMenu::item:selected {
+            background-color: #4a9eff;
+            color: #ffffff;
+        }
+        QToolButton {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 3px 8px;
+            min-height: 20px;
+        }
+        QToolButton:hover {
+            background-color: #4a6a8a;
+            border-color: #4a9eff;
+        }
+        QToolButton:checked {
+            background-color: #4a9eff;
+            color: #ffffff;
+            border-color: #4a9eff;
+        }
+        QToolButton:disabled {
+            background-color: #333;
+            color: #777;
+        }
+        QPushButton {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 4px 12px;
+            min-height: 20px;
+        }
+        QPushButton:hover {
+            background-color: #4a6a8a;
+            border-color: #4a9eff;
+        }
+        QPushButton:checked {
+            background-color: #4a9eff;
+            color: #ffffff;
+        }
+        QLabel {
+            color: #d4d4d4;
+            background: transparent;
+        }
+        QTreeWidget, QTreeView {
+            background-color: #2b2b2b;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            alternate-background-color: #333;
+        }
+        QTreeWidget::item:selected {
+            background-color: #4a9eff;
+            color: #ffffff;
+        }
+        QTreeWidget::item:hover {
+            background-color: #3c3f41;
+        }
+        QHeaderView::section {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            padding: 3px;
+        }
+        QPlainTextEdit, QTextEdit {
+            background-color: #2b2b2b;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            selection-background-color: #4a9eff;
+        }
+        QLineEdit {
+            background-color: #2b2b2b;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 3px 6px;
+        }
+        QLineEdit:focus {
+            border-color: #4a9eff;
+        }
+        QSlider::groove:horizontal {
+            height: 6px;
+            background: #555;
+            border-radius: 3px;
+        }
+        QSlider::handle:horizontal {
+            background: #4a9eff;
+            width: 14px;
+            margin: -4px 0;
+            border-radius: 7px;
+        }
+        QSlider::sub-page:horizontal {
+            background: #4a9eff;
+            border-radius: 3px;
+        }
+        QStatusBar {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border-top: 1px solid #555;
+        }
+        QScrollBar:vertical {
+            background: #2b2b2b;
+            width: 10px;
+            border: none;
+        }
+        QScrollBar::handle:vertical {
+            background: #555;
+            min-height: 20px;
+            border-radius: 5px;
+        }
+        QScrollBar::handle:vertical:hover {
+            background: #4a9eff;
+        }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+            height: 0;
+        }
+        QScrollBar:horizontal {
+            background: #2b2b2b;
+            height: 10px;
+            border: none;
+        }
+        QScrollBar::handle:horizontal {
+            background: #555;
+            min-width: 20px;
+            border-radius: 5px;
+        }
+        QScrollBar::handle:horizontal:hover {
+            background: #4a9eff;
+        }
+        QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+            width: 0;
+        }
+        QSplitter::handle {
+            background: #555;
+            width: 2px;
+        }
+        QSplitter::handle:hover {
+            background: #4a9eff;
+        }
+        QTabWidget::pane {
+            border: 1px solid #555;
+            background-color: #2b2b2b;
+        }
+        QTabBar::tab {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            padding: 5px 12px;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+        }
+        QTabBar::tab:selected {
+            background-color: #2b2b2b;
+            border-bottom-color: #2b2b2b;
+        }
+        QGroupBox {
+            border: 1px solid #555;
+            border-radius: 4px;
+            margin-top: 8px;
+            padding-top: 8px;
+            color: #d4d4d4;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin;
+            left: 10px;
+            padding: 0 3px;
+        }
+        QComboBox {
+            background-color: #3c3f41;
+            color: #d4d4d4;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 3px 6px;
+        }
+        QComboBox:hover {
+            border-color: #4a9eff;
+        }
+        QComboBox::drop-down {
+            border: none;
+        }
+        QMessageBox {
+            background-color: #2b2b2b;
+        }
+        QDialogButtonBox QPushButton {
+            min-width: 60px;
+        }
+    )");
+
     goWidget = new GoBoardWidget(this);
     QObject::connect(this, &MainWindow::keyEventCaptured,
                          goWidget, &GoBoardWidget::onKeyPressEvent);
