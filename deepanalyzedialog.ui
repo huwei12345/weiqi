@@ -44,7 +44,7 @@
         <height>469</height>
        </rect>
       </property>
-      <attribute name="dialogTitle">
+      <attribute name="label">
        <string>黑方</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout">
@@ -90,7 +90,7 @@
         <height>469</height>
        </rect>
       </property>
-      <attribute name="dialogTitle">
+      <attribute name="label">
        <string>白方</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_3">
