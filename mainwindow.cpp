@@ -107,6 +107,10 @@ MainWindow::MainWindow(QWidget *parent)
             font-weight: bold;
             padding: 0 4px;
         }
+        QWidget#rightPanel {
+            border-left: 1px solid #444;
+            padding-left: 4px;
+        }
         QLabel#statusLabel {
             background-color: #353535;
             border-bottom: 1px solid #555;
