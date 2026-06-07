@@ -184,9 +184,9 @@ void GoBoardWidget::redo() {
         idx = 0;
     }
     historyNode = historyNode->branches[idx];
-    mActiveBranchIndex = 0; // 重置，下一次 redo 默认走主分支
+    mActiveBranchIndex = 0;
     board = historyNode->boardHistory;
-    swapCurrentPlayer();
+    setCurrentPlayer(historyNode->move.color == BLACK ? WHITE : BLACK);
     QTreeWidgetItem* item = treeItemMap[historyNode];
     pieceTree->setCurrentItem(item);
     repaint();

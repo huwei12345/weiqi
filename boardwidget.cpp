@@ -347,7 +347,7 @@ void GoBoardWidget::jumptoPiece(std::shared_ptr<SGFTreeNode> node) {
             }
         }
     }
-    swapCurrentPlayer();
+    setCurrentPlayer(historyNode->move.color == BLACK ? WHITE : BLACK);
     QTreeWidgetItem* item = treeItemMap[historyNode];
     pieceTree->setCurrentItem(item);
     repaint();
@@ -404,9 +404,8 @@ void GoBoardWidget::undo() {
     }
     historyNode = p;
     board = historyNode->boardHistory;
-    // 记录 undo 前的节点在父分支中的 index
     mActiveBranchIndex = 0;
-    swapCurrentPlayer();
+    setCurrentPlayer(historyNode->move.color == BLACK ? WHITE : BLACK);
     QTreeWidgetItem* item = treeItemMap[historyNode];
     pieceTree->setCurrentItem(item);
     repaint();
