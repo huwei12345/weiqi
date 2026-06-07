@@ -1210,13 +1210,42 @@ void MainWindow::onChooseDialogClosed() {
 
 void MainWindow::on_deepsearch_triggered()
 {
-    QList<MoveAnalysis> results = mKata->analyzeFullGame(goWidget->getCurrentNode());
-    AnalysisReport::generateReport(results, 0);
-    AnalysisReport::generateReport(results, 1);
+    qDebug() << "=== 鹰眼分析开始 ===";
+    auto currentNode = goWidget->getCurrentNode();
+    if (!currentNode) {
+        qDebug() << "当前没有棋局数据";
+        ui->statusLabel->setText("请先加载或创建棋局");
+        return;
+    }
 
-    DeepAnalyzeDialog* dialog = new DeepAnalyzeDialog(this);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setGoBoardWidget(goWidget);
-    dialog->setAnalysisData(results);
-    dialog->show();
+    ui->statusLabel->setText("正在分析中，请稍候...");
+    QApplication::processEvents();
+
+    // analyzeFullGame 必须在 Kata 所在线程执行（QProcess 线程亲和性）
+    auto* results = new QList<MoveAnalysis>();
+    QMetaObject::invokeMethod(mKata, [this, currentNode, results]() {
+        *results = mKata->analyzeFullGame(currentNode);
+        // 回到主线程显示结果
+        QMetaObject::invokeMethod(this, [this, results]() {
+            qDebug() << "分析结果数量:" << results->size();
+            if (results->isEmpty()) {
+                ui->statusLabel->setText("分析失败：请检查 KataGo 是否正常运行");
+                delete results;
+                return;
+            }
+
+            AnalysisReport::generateReport(*results, 0);
+            AnalysisReport::generateReport(*results, 1);
+
+            DeepAnalyzeDialog* dialog = new DeepAnalyzeDialog(this);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setGoBoardWidget(goWidget);
+            dialog->setAnalysisData(*results);
+            dialog->show();
+            dialog->raise();
+            dialog->activateWindow();
+            ui->statusLabel->setText("分析完成");
+            delete results;
+        }, Qt::QueuedConnection);
+    }, Qt::BlockingQueuedConnection);
 }
