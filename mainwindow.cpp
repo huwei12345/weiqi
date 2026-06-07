@@ -92,6 +92,12 @@ MainWindow::MainWindow(QWidget *parent)
             color: #d4d4d4;
             background: transparent;
         }
+        QLabel#statusLabel {
+            background-color: #353535;
+            border-bottom: 1px solid #555;
+            padding: 2px 8px;
+            font-size: 12px;
+        }
         QTreeWidget, QTreeView {
             background-color: #2b2b2b;
             color: #d4d4d4;
@@ -308,7 +314,7 @@ void MainWindow::showSetupInfo(std::map<std::string, std::string> setupInfo)
     for (auto info : setupInfo) {
         str += QString::fromStdString(info.first + " : " + info.second + "  ");
     }
-    ui->textEdit->append(str);
+    ui->statusLabel->setText(str);
 }
 
 
