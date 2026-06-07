@@ -25,6 +25,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    resize(1200, 750);
 
     // 全局暗色主题样式表
     qApp->setStyleSheet(R"(

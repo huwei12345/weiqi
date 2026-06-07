@@ -97,7 +97,7 @@ return false;
 // 试下模式左键点击：落子并记录试下序列
 GoBoardWidget::GoBoardWidget(QWidget *parent) : QWidget(parent), hoverRow(-1), hoverCol(-1) {
 setMouseTracking(true);
-setMinimumSize(480, 480);
+setMinimumSize(400, 400);
 setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 // 加载黑白棋子的图片:/images/black.png
 blackPiece = QPixmap(":/images/black.png"); // 使用资源文件
