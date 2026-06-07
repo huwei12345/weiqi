@@ -94,10 +94,10 @@ public:
     // ========== 绘制与事件 ==========
 protected:
     void paintEvent(QPaintEvent *event) override;
-    void paintAIAnalyze(QPainter& painter, int gridSize);
-    void updateVirtualMoveLabel(QPainter& painter, int gridSize, std::vector<std::vector<Piece>>& virtualBoard);
-    void updateMoveLabel(QPainter& painter, int gridSize);
-    void updateTrySeq(QPainter& painter, int gridSize);
+    void paintAIAnalyze(QPainter& painter, int gridSize, int mx, int my);
+    void updateVirtualMoveLabel(QPainter& painter, int gridSize, int mx, int my, std::vector<std::vector<Piece>>& virtualBoard);
+    void updateMoveLabel(QPainter& painter, int gridSize, int mx, int my);
+    void updateTrySeq(QPainter& painter, int gridSize, int mx, int my);
 
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;

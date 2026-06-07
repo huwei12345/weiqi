@@ -26,6 +26,12 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     resize(1200, 750);
+    // 让棋盘所在行（row 1）占据所有剩余空间
+    ui->gridLayout->setRowStretch(1, 1);
+    ui->gridLayout->setRowStretch(0, 0);
+    ui->gridLayout->setRowStretch(2, 0);
+    ui->gridLayout->setRowStretch(3, 0);
+    ui->gridLayout->setSpacing(2);
 
     // 全局暗色主题样式表
     qApp->setStyleSheet(R"(
@@ -57,8 +63,8 @@ MainWindow::MainWindow(QWidget *parent)
             color: #d4d4d4;
             border: 1px solid #555;
             border-radius: 4px;
-            padding: 3px 10px;
-            min-height: 22px;
+            padding: 2px 8px;
+            min-height: 20px;
             font-size: 12px;
         }
         QToolButton:hover {
@@ -269,8 +275,12 @@ MainWindow::MainWindow(QWidget *parent)
     mSoftSetting = new SettingPage;
     ui->panWidget->layout()->addWidget(goWidget);
 
-    // 设置 QSplitter 三栏比例：分析 180 | 棋盘 640 | 右侧 280
-    ui->mainSplitter->setSizes({180, 640, 280});
+    // 左右面板固定宽度，棋盘占据剩余空间
+    ui->analyzePanel->setFixedWidth(180);
+    ui->rightPanel->setFixedWidth(240);
+    ui->mainSplitter->setStretchFactor(0, 0);  // 分析面板不拉伸
+    ui->mainSplitter->setStretchFactor(1, 1);  // 棋盘拉伸
+    ui->mainSplitter->setStretchFactor(2, 0);  // 右侧面板不拉伸
     goWidget->setUITree(ui->pieceTree);
     recTool = new ImageRecognition;
     ui->toolButton_4->setCheckable(true);
