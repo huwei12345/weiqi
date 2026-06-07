@@ -32,10 +32,12 @@ QString SettingPage::kataConfigPath() const
 void SettingPage::loadSettings()
 {
     QSettings settings("weiqi", "weiqi");
-    ui->lineEdit_kataExe->text();
-    ui->lineEdit_kataExe->setText(settings.value("kata/exePath", "").toString());
-    ui->lineEdit_kataModel->setText(settings.value("kata/modelPath", "").toString());
-    ui->lineEdit_kataConfig->setText(settings.value("kata/configPath", "").toString());
+    QString defaultExe = "D:/download/katago-v1.15.3-eigen-windows-x64/katago.exe";
+    QString defaultModel = "D:/download/katago-v1.15.3-eigen-windows-x64/kata1-b10c128-s41138688-d27396855.txt.gz";
+    QString defaultConfig = "D:/download/katago-v1.15.3-eigen-windows-x64/default_gtp.cfg";
+    ui->lineEdit_kataExe->setText(settings.value("kata/exePath", defaultExe).toString());
+    ui->lineEdit_kataModel->setText(settings.value("kata/modelPath", defaultModel).toString());
+    ui->lineEdit_kataConfig->setText(settings.value("kata/configPath", defaultConfig).toString());
 }
 
 void SettingPage::saveSettings()
