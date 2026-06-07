@@ -26,7 +26,7 @@ class Ui_ChooseStepDialog
 {
 public:
     QVBoxLayout *verticalLayout;
-    QLabel *label_2;
+    QLabel *dialogTitle;
     QWidget *widget_2;
     QHBoxLayout *horizontalLayout_2;
     QLabel *label;
@@ -43,15 +43,15 @@ public:
         ChooseStepDialog->resize(400, 300);
         verticalLayout = new QVBoxLayout(ChooseStepDialog);
         verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
-        label_2 = new QLabel(ChooseStepDialog);
-        label_2->setObjectName(QString::fromUtf8("label_2"));
+        dialogTitle = new QLabel(ChooseStepDialog);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
         font.setPointSize(12);
         font.setBold(true);
-        label_2->setFont(font);
-        label_2->setAlignment(Qt::AlignCenter);
+        dialogTitle->setFont(font);
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label_2);
+        verticalLayout->addWidget(dialogTitle);
 
         widget_2 = new QWidget(ChooseStepDialog);
         widget_2->setObjectName(QString::fromUtf8("widget_2"));
@@ -100,8 +100,8 @@ public:
 
     void retranslateUi(QDialog *ChooseStepDialog)
     {
-        ChooseStepDialog->setWindowTitle(QCoreApplication::translate("ChooseStepDialog", "Dialog", nullptr));
-        label_2->setText(QCoreApplication::translate("ChooseStepDialog", "\345\256\232\345\274\217\350\207\252\351\200\211\345\270\256\345\212\251", nullptr));
+        ChooseStepDialog->setWindowTitle(QCoreApplication::translate("ChooseStepDialog", "\351\200\211\346\213\251", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("ChooseStepDialog", "\345\256\232\345\274\217\350\207\252\351\200\211\345\270\256\345\212\251", nullptr));
         label->setText(QCoreApplication::translate("ChooseStepDialog", "\351\200\211\346\213\251\346\255\245\346\225\260", nullptr));
         pushButton->setText(QCoreApplication::translate("ChooseStepDialog", "\345\256\232\345\274\217\351\233\206", nullptr));
     } // retranslateUi

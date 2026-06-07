@@ -28,7 +28,7 @@ class Ui_SettingPage
 {
 public:
     QVBoxLayout *verticalLayout;
-    QLabel *label_4;
+    QLabel *dialogTitle;
     QWidget *widget;
     QFormLayout *formLayout;
     QLabel *label;
@@ -55,17 +55,17 @@ public:
         SettingPage->resize(524, 237);
         verticalLayout = new QVBoxLayout(SettingPage);
         verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
-        label_4 = new QLabel(SettingPage);
-        label_4->setObjectName(QString::fromUtf8("label_4"));
+        dialogTitle = new QLabel(SettingPage);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
-        sizePolicy.setHeightForWidth(label_4->sizePolicy().hasHeightForWidth());
-        label_4->setSizePolicy(sizePolicy);
-        label_4->setMinimumSize(QSize(0, 30));
-        label_4->setAlignment(Qt::AlignCenter);
+        sizePolicy.setHeightForWidth(dialogTitle->sizePolicy().hasHeightForWidth());
+        dialogTitle->setSizePolicy(sizePolicy);
+        dialogTitle->setMinimumSize(QSize(0, 30));
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label_4);
+        verticalLayout->addWidget(dialogTitle);
 
         widget = new QWidget(SettingPage);
         widget->setObjectName(QString::fromUtf8("widget"));
@@ -165,7 +165,7 @@ public:
     void retranslateUi(QWidget *SettingPage)
     {
         SettingPage->setWindowTitle(QCoreApplication::translate("SettingPage", "Form", nullptr));
-        label_4->setText(QCoreApplication::translate("SettingPage", "Setting", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("SettingPage", "\350\256\276\347\275\256", nullptr));
         label->setText(QCoreApplication::translate("SettingPage", "\344\270\273\351\242\230", nullptr));
         comboBox->setItemText(0, QCoreApplication::translate("SettingPage", "\345\216\237\345\247\213", nullptr));
         comboBox->setItemText(1, QCoreApplication::translate("SettingPage", "\347\273\217\345\205\270", nullptr));

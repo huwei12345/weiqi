@@ -24,7 +24,7 @@ class Ui_DeepAnalyzeDialog
 {
 public:
     QVBoxLayout *verticalLayout_2;
-    QLabel *label;
+    QLabel *dialogTitle;
     QToolBox *toolBox;
     QWidget *page;
     QVBoxLayout *verticalLayout;
@@ -47,15 +47,15 @@ public:
         DeepAnalyzeDialog->resize(856, 643);
         verticalLayout_2 = new QVBoxLayout(DeepAnalyzeDialog);
         verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
-        label = new QLabel(DeepAnalyzeDialog);
-        label->setObjectName(QString::fromUtf8("label"));
+        dialogTitle = new QLabel(DeepAnalyzeDialog);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
         font.setPointSize(16);
         font.setBold(true);
-        label->setFont(font);
-        label->setAlignment(Qt::AlignCenter);
+        dialogTitle->setFont(font);
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout_2->addWidget(label);
+        verticalLayout_2->addWidget(dialogTitle);
 
         toolBox = new QToolBox(DeepAnalyzeDialog);
         toolBox->setObjectName(QString::fromUtf8("toolBox"));
@@ -85,7 +85,7 @@ public:
 
         verticalLayout->addWidget(label_5);
 
-        toolBox->addItem(page, QString::fromUtf8("Page 1"));
+        toolBox->addItem(page, QString::fromUtf8("Page"));
         page_2 = new QWidget();
         page_2->setObjectName(QString::fromUtf8("page_2"));
         page_2->setGeometry(QRect(0, 0, 834, 469));
@@ -112,7 +112,7 @@ public:
 
         verticalLayout_3->addWidget(label_6);
 
-        toolBox->addItem(page_2, QString::fromUtf8("Page 2"));
+        toolBox->addItem(page_2, QString::fromUtf8("Page"));
 
         verticalLayout_2->addWidget(toolBox);
 
@@ -136,18 +136,18 @@ public:
 
     void retranslateUi(QDialog *DeepAnalyzeDialog)
     {
-        DeepAnalyzeDialog->setWindowTitle(QCoreApplication::translate("DeepAnalyzeDialog", "Dialog", nullptr));
-        label->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\351\271\260\347\234\274\347\263\273\347\273\237", nullptr));
+        DeepAnalyzeDialog->setWindowTitle(QCoreApplication::translate("DeepAnalyzeDialog", "\345\210\206\346\236\220", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\351\271\260\347\234\274\347\263\273\347\273\237", nullptr));
         label_2->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\351\273\221\346\226\271", nullptr));
         label_3->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276\357\274\214\345\246\231\346\211\213\343\200\201\346\201\266\346\211\213", nullptr));
         label_4->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276 \344\270\200\351\200\211\343\200\201\344\272\214\351\200\211\343\200\201\344\270\211\351\200\211\343\200\201\345\205\266\344\273\226", nullptr));
         label_5->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\345\220\273\345\220\210\345\272\246", nullptr));
-        toolBox->setItemText(toolBox->indexOf(page), QCoreApplication::translate("DeepAnalyzeDialog", "Page 1", nullptr));
+        toolBox->setItemText(toolBox->indexOf(page), QCoreApplication::translate("DeepAnalyzeDialog", "Page", nullptr));
         label_8->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\347\231\275\346\226\271", nullptr));
         label_7->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276\357\274\214\345\246\231\346\211\213\343\200\201\346\201\266\346\211\213", nullptr));
         label_9->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\346\237\261\347\212\266\345\233\276 \344\270\200\351\200\211\343\200\201\344\272\214\351\200\211\343\200\201\344\270\211\351\200\211\343\200\201\345\205\266\344\273\226", nullptr));
         label_6->setText(QCoreApplication::translate("DeepAnalyzeDialog", "\345\220\273\345\220\210\345\272\246", nullptr));
-        toolBox->setItemText(toolBox->indexOf(page_2), QCoreApplication::translate("DeepAnalyzeDialog", "Page 2", nullptr));
+        toolBox->setItemText(toolBox->indexOf(page_2), QCoreApplication::translate("DeepAnalyzeDialog", "Page", nullptr));
     } // retranslateUi
 
 };

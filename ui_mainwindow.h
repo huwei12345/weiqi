@@ -679,7 +679,6 @@ public:
         rightFive->setText(QCoreApplication::translate("MainWindow", ">>", nullptr));
         End->setText(QCoreApplication::translate("MainWindow", "|>", nullptr));
         pushButton->setText(QCoreApplication::translate("MainWindow", "\350\267\263\350\275\254", nullptr));
-        analyzePanel->setStyleSheet(QCoreApplication::translate("MainWindow", "border-right: 1px solid #555;", nullptr));
         winRateLabel->setText(QCoreApplication::translate("MainWindow", "\350\203\234\347\216\207", nullptr));
         winLabel->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         terrLabel_name->setText(QCoreApplication::translate("MainWindow", "\347\233\256\346\225\260\345\267\256", nullptr));
@@ -687,8 +686,8 @@ public:
         calcLabel_name->setText(QCoreApplication::translate("MainWindow", "\350\256\241\347\256\227\351\207\217", nullptr));
         calcLabel->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
         QTreeWidgetItem *___qtreewidgetitem = pieceTree->headerItem();
-        ___qtreewidgetitem->setText(1, QCoreApplication::translate("MainWindow", "moveNum", nullptr));
-        ___qtreewidgetitem->setText(0, QCoreApplication::translate("MainWindow", "point", nullptr));
+        ___qtreewidgetitem->setText(1, QCoreApplication::translate("MainWindow", "\346\211\213\346\225\260", nullptr));
+        ___qtreewidgetitem->setText(0, QCoreApplication::translate("MainWindow", "\350\220\275\345\255\220", nullptr));
         menu->setTitle(QCoreApplication::translate("MainWindow", "\346\226\207\344\273\266", nullptr));
         menu_2->setTitle(QCoreApplication::translate("MainWindow", "\347\274\226\350\276\221", nullptr));
         menu_3->setTitle(QCoreApplication::translate("MainWindow", "\345\267\245\345\205\267", nullptr));

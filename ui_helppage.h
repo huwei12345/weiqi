@@ -24,7 +24,7 @@ class Ui_HelpPage
 public:
     QVBoxLayout *verticalLayout;
     QSpacerItem *verticalSpacer;
-    QLabel *label;
+    QLabel *dialogTitle;
     QPlainTextEdit *plainTextEdit;
 
     void setupUi(QWidget *HelpPage)
@@ -38,15 +38,15 @@ public:
 
         verticalLayout->addItem(verticalSpacer);
 
-        label = new QLabel(HelpPage);
-        label->setObjectName(QString::fromUtf8("label"));
+        dialogTitle = new QLabel(HelpPage);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
         font.setPointSize(14);
         font.setBold(true);
-        label->setFont(font);
-        label->setAlignment(Qt::AlignCenter);
+        dialogTitle->setFont(font);
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label);
+        verticalLayout->addWidget(dialogTitle);
 
         plainTextEdit = new QPlainTextEdit(HelpPage);
         plainTextEdit->setObjectName(QString::fromUtf8("plainTextEdit"));
@@ -68,7 +68,7 @@ public:
     void retranslateUi(QWidget *HelpPage)
     {
         HelpPage->setWindowTitle(QCoreApplication::translate("HelpPage", "Form", nullptr));
-        label->setText(QCoreApplication::translate("HelpPage", "\345\277\253\346\215\267\351\224\256\350\256\260\345\275\225", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("HelpPage", "\345\277\253\346\215\267\351\224\256\350\256\260\345\275\225", nullptr));
         plainTextEdit->setPlainText(QCoreApplication::translate("HelpPage", "Ctrl + Z \346\222\244\351\224\200\n"
 "Ctrl + X \351\207\215\345\201\232\n"
 "Ctrl + E \345\210\244\346\226\255\346\237\220\347\251\272\346\230\257\345\220\246\346\230\257\347\234\274\n"

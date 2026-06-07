@@ -24,7 +24,7 @@ class Ui_JudgeCalcDialog
 {
 public:
     QVBoxLayout *verticalLayout;
-    QLabel *label;
+    QLabel *dialogTitle;
     QWidget *widget;
     QFormLayout *formLayout;
     QLabel *label_2;
@@ -42,15 +42,15 @@ public:
         JudgeCalcDialog->resize(331, 223);
         verticalLayout = new QVBoxLayout(JudgeCalcDialog);
         verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
-        label = new QLabel(JudgeCalcDialog);
-        label->setObjectName(QString::fromUtf8("label"));
+        dialogTitle = new QLabel(JudgeCalcDialog);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
         font.setPointSize(16);
         font.setBold(false);
-        label->setFont(font);
-        label->setAlignment(Qt::AlignCenter);
+        dialogTitle->setFont(font);
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label);
+        verticalLayout->addWidget(dialogTitle);
 
         widget = new QWidget(JudgeCalcDialog);
         widget->setObjectName(QString::fromUtf8("widget"));
@@ -113,8 +113,8 @@ public:
 
     void retranslateUi(QDialog *JudgeCalcDialog)
     {
-        JudgeCalcDialog->setWindowTitle(QCoreApplication::translate("JudgeCalcDialog", "Dialog", nullptr));
-        label->setText(QCoreApplication::translate("JudgeCalcDialog", "\345\275\223\345\211\215\345\275\242\345\212\277", nullptr));
+        JudgeCalcDialog->setWindowTitle(QCoreApplication::translate("JudgeCalcDialog", "\345\210\244\346\226\255", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("JudgeCalcDialog", "\345\275\223\345\211\215\345\275\242\345\212\277", nullptr));
         label_2->setText(QCoreApplication::translate("JudgeCalcDialog", "\351\242\206\345\205\210", nullptr));
         labelA->setText(QCoreApplication::translate("JudgeCalcDialog", "0", nullptr));
         label_3->setText(QCoreApplication::translate("JudgeCalcDialog", "\347\231\275", nullptr));

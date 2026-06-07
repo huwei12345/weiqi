@@ -25,7 +25,7 @@ class Ui_AboutDialog
 {
 public:
     QVBoxLayout *verticalLayout;
-    QLabel *label;
+    QLabel *dialogTitle;
     QWidget *iconNameWidget;
     QHBoxLayout *iconNameLayout;
     QLabel *label_4;
@@ -43,15 +43,15 @@ public:
         verticalLayout = new QVBoxLayout(AboutDialog);
         verticalLayout->setSpacing(8);
         verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
-        label = new QLabel(AboutDialog);
-        label->setObjectName(QString::fromUtf8("label"));
+        dialogTitle = new QLabel(AboutDialog);
+        dialogTitle->setObjectName(QString::fromUtf8("dialogTitle"));
         QFont font;
         font.setPointSize(14);
         font.setBold(true);
-        label->setFont(font);
-        label->setAlignment(Qt::AlignCenter);
+        dialogTitle->setFont(font);
+        dialogTitle->setAlignment(Qt::AlignCenter);
 
-        verticalLayout->addWidget(label);
+        verticalLayout->addWidget(dialogTitle);
 
         iconNameWidget = new QWidget(AboutDialog);
         iconNameWidget->setObjectName(QString::fromUtf8("iconNameWidget"));
@@ -111,7 +111,7 @@ public:
     void retranslateUi(QDialog *AboutDialog)
     {
         AboutDialog->setWindowTitle(QCoreApplication::translate("AboutDialog", "\345\205\263\344\272\216", nullptr));
-        label->setText(QCoreApplication::translate("AboutDialog", "\345\205\263\344\272\216", nullptr));
+        dialogTitle->setText(QCoreApplication::translate("AboutDialog", "\345\205\263\344\272\216", nullptr));
         label_4->setText(QString());
         label_5->setText(QCoreApplication::translate("AboutDialog", "WeiQiHelper", nullptr));
         label_2->setText(QCoreApplication::translate("AboutDialog", "WeiQiHelper 1.0.0", nullptr));
