@@ -32,18 +32,12 @@
    </item>
    <item>
     <widget class="QWidget" name="widget" native="true">
-     <layout class="QGridLayout" name="gridLayout">
-      <property name="leftMargin">
-       <number>100</number>
-      </property>
+     <layout class="QFormLayout" name="formLayout">
       <property name="topMargin">
-       <number>0</number>
+       <number>8</number>
       </property>
-      <property name="rightMargin">
-       <number>7</number>
-      </property>
-      <property name="bottomMargin">
-       <number>0</number>
+      <property name="horizontalSpacing">
+       <number>16</number>
       </property>
       <item row="0" column="0">
        <widget class="QLabel" name="label_2">
@@ -56,6 +50,9 @@
        <widget class="QLabel" name="labelA">
         <property name="text">
          <string>0</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
@@ -71,6 +68,9 @@
         <property name="text">
          <string>0</string>
         </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignVCenter</set>
+        </property>
        </widget>
       </item>
       <item row="2" column="0">
@@ -84,6 +84,9 @@
        <widget class="QLabel" name="labelC">
         <property name="text">
          <string>0</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignRight|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
